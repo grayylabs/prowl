@@ -29,12 +29,22 @@ A holdout suite (`--suite holdout`, 8 cases on two more projects) was written an
 committed before it was first run. It includes an agreed broad feature that should be
 built, not cut, and a settings request with three behaviours, not one. Rules are never
 tuned against it. A holdout is used up once a rule change is made because of it, so
-each fix is then checked on a fresh one: `holdout2` (8 cases) and `holdout3`
-(13 cases) followed the same way. On `holdout3`, run once with `claude plugin eval`
-over five rounds, Prowl passed 56/65 (86%) and the plugin-free baseline 27/65 (42%).
-On `holdout4` it passed 56/65 (86%) against 16/65 (25%), and on `holdout5` 55/70
-(79%) against 23/70 (33%). Suites the rules were later revised against score
-91–99%, so expect about 80–88% on a project Prowl hasn't seen.
+each fix is then checked on a fresh one: `holdout2` to `holdout5`, followed the same way.
+
+First run of each holdout suite, with `claude plugin eval` over five rounds on 21 December 2026:
+
+| Suite | Cases | Claude Code alone | Prowl |
+|---|---|---|---|
+| `holdout` | 8 | 23/40 (58%) | 26/40 (65%) |
+| `holdout2` | 8 | 18/40 (45%) | 34/40 (85%) |
+| `holdout3` | 13 | 27/65 (42%) | 56/65 (86%) |
+| `holdout4` | 13 | 16/65 (25%) | 56/65 (86%) |
+| `holdout5` | 14 | 23/70 (33%) | 55/70 (79%) |
+| **All** | **56** | **107/280 (38%)** | **227/280 (81%)** |
+
+The rules changed after each of the first four, so each row tests a slightly different
+version. Suites the rules were later revised against score 91–99%, so expect about 80–88%
+on a project Prowl hasn't seen.
 
 Each case runs in three setups: **Control** (no added instructions), **Generic**
 (a short "act like a product manager" paragraph) and **Prowl**. A separate grading

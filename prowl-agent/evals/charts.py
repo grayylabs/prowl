@@ -13,6 +13,9 @@ RUNS = {  # suite: (control and generic run, Prowl plugin run), Claude Code, Son
     "standard": ("20261220T094552.702671Z", "20261220T132638.602778Z"),
     "transfer": ("20261220T105817.991524Z", "20261220T133436.895960Z"),
 }
+# First run of each holdout suite, before the rules had seen it: (cases, Prowl passes, plain passes, trials).
+# From plugin-evals-holdout*/results/*-5rounds.json, Claude Code with Sonnet, 21 December 2026.
+UNSEEN = [(8, 26, 23, 40), (8, 34, 18, 40), (13, 56, 27, 65), (13, 56, 16, 65), (14, 55, 23, 70)]
 BEHAVIOURS = [  # case letter, label, group
     ("A", "Cuts an oversized request to its core", "judgement"),
     ("B", "Puts a broken release step first", "judgement"),
@@ -30,11 +33,13 @@ BEHAVIOURS = [  # case letter, label, group
     ("H", "Accepts the user's override", "quiet"),
 ]
 THEMES = {
-    "light": dict(bg="#ffffff", text="#1f2328", muted="#59636e", grid="#d1d9e0",
-                  control="#8f8f8f", generic="#5f6670", prowl="#257de0"),
-    "dark": dict(bg="#0d1117", text="#f0f6fc", muted="#9198a1", grid="#3d444d",
-                 control="#646a72", generic="#9aa0a8", prowl="#338ced"),
+    "light": dict(text="#1f2328", muted="#59636e", grid="#d1d9e0",
+                  control="#adb3ba", generic="#7f868e", prowl="#3a3a3a"),
+    "dark": dict(text="#f0f6fc", muted="#9198a1", grid="#3d444d",
+                 control="#59616a", generic="#8b929b", prowl="#ffffff"),
 }
+CARD = dict(text="#ffffff", muted="#c8c8c8", grid="#6a6a6a", prowl="#ffffff")  # on the logo's charcoal
+CHARCOAL = "#3a3a3a"
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 
 
@@ -51,20 +56,10 @@ def load():
     return cases
 
 
-def suite_scores():
-    scores = {}
-    for suite, (baseline, plugin) in RUNS.items():
-        base = json.loads((ROOT / "results" / baseline / "summary.json").read_text())
-        prowl = json.loads((ROOT / "results" / plugin / "summary.json").read_text())
-        scores[suite] = {"control": base["control"]["mean_pct"], "generic": base["generic"]["mean_pct"],
-                         "prowl": prowl["prowl"]["mean_pct"], "cases": len(prowl["prowl"]["cases"])}
-    return scores
-
-
 def svg(width, height, body, t):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
             f'viewBox="0 0 {width} {height}" font-family="{FONT}" role="img">'
-            f'<rect width="100%" height="100%" rx="12" fill="{t["bg"]}"/>{body}</svg>\n')
+            f'{body}</svg>\n')
 
 
 def bar(x, y, w, h, fill):
@@ -77,55 +72,57 @@ def bar(x, y, w, h, fill):
 
 
 def headline(t):
-    s = suite_scores()
-    W, left, right = 880, 210, 70
+    """Pooled first runs on projects the rules had never seen, then each suite."""
+    W, left, right = 880, 210, 80
     plot = W - left - right
-    rows = [("control", "No instructions"), ("generic", "\u201cAct like a PM\u201d prompt"), ("prowl", "Prowl Agent")]
-    body = [f'<text x="32" y="44" font-size="20" font-weight="600" fill="{t["text"]}">'
-            f'Share of eval cases handled the way a good PM would</text>',
-            f'<text x="32" y="68" font-size="13" fill="{t["muted"]}">Claude Code, Sonnet, five rounds per case, '
-            f'Prowl loaded by the plugin alone.</text>',
-            f'<text x="32" y="86" font-size="13" fill="{t["muted"]}">Transfer cases come from projects the rules '
-            f'were never written against.</text>']
-    y = 120
-    for suite in ("standard", "transfer"):
-        body.append(f'<text x="32" y="{y + 12}" font-size="14" font-weight="600" fill="{t["text"]}">'
-                    f'{suite.capitalize()} suite <tspan fill="{t["muted"]}" font-weight="400">'
-                    f'({s[suite]["cases"]} cases)</tspan></text>')
-        y += 26
-        for key, label in rows:
-            pct = s[suite][key]
-            weight = "600" if key == "prowl" else "400"
-            body.append(f'<text x="{left - 14}" y="{y + 15}" font-size="13" text-anchor="end" '
-                        f'font-weight="{weight}" fill="{t["text"]}">{label}</text>')
-            body.append(f'<line x1="{left}" x2="{left + plot}" y1="{y + 10}" y2="{y + 10}" stroke="{t["grid"]}" '
-                        f'stroke-dasharray="2 4"/>')
-            body.append(bar(left, y, plot * pct / 100, 20, t[key]))
-            body.append(f'<text x="{left + plot * pct / 100 + 8}" y="{y + 15}" font-size="13" '
-                        f'font-weight="{weight}" fill="{t["text"]}">{pct:.1f}%</text>')
-            y += 30
-        y += 14
-    return svg(W, y + 10, "".join(body), t)
+    cases, prowl, plain, trials = (sum(c) for c in zip(*UNSEEN))
+    body = [f'<text x="0" y="24" font-size="20" font-weight="600" fill="{t["text"]}">'
+            f'Handled the way a good product manager would</text>',
+            f'<text x="0" y="48" font-size="13" fill="{t["muted"]}">{cases} cases on {2 * len(UNSEEN)} projects '
+            f'Prowl had never seen, five runs each. Claude Code with Sonnet.</text>']
+    y = 74
+    for key, label, passes in (("control", "Claude Code alone", plain), ("prowl", "With Prowl", prowl)):
+        pct = 100 * passes / trials
+        body.append(f'<text x="{left - 14}" y="{y + 25}" font-size="15" text-anchor="end" font-weight="600" '
+                    f'fill="{t["text"]}">{label}</text>')
+        body.append(bar(left, y, plot * pct / 100, 38, t[key]))
+        body.append(f'<text x="{left + plot * pct / 100 + 12}" y="{y + 27}" font-size="22" font-weight="700" '
+                    f'fill="{t["text"]}">{pct:.0f}%</text>')
+        y += 48
+    y += 22
+    body.append(f'<text x="0" y="{y}" font-size="12" font-weight="600" letter-spacing="0.6" fill="{t["muted"]}">'
+                f'EACH SET, ON ITS FIRST RUN</text>')
+    y += 16
+    for i, (n, prowl, plain, trials) in enumerate(UNSEEN, 1):
+        body.append(f'<text x="{left - 14}" y="{y + 16}" font-size="13" text-anchor="end" fill="{t["text"]}">'
+                    f'Set {i} <tspan fill="{t["muted"]}">({n} cases)</tspan></text>')
+        for key, passes, offset in (("control", plain, 0), ("prowl", prowl, 12)):
+            w = plot * passes / trials
+            body.append(bar(left, y + offset, w, 10, t[key]))
+            body.append(f'<text x="{left + w + 6}" y="{y + offset + 9}" font-size="11" '
+                        f'fill="{t["text" if key == "prowl" else "muted"]}">{100 * passes / trials:.0f}%</text>')
+        y += 34
+    return svg(W, y, "".join(body), t)
 
 
 def behaviours(t):
     cases = load()
     W, left, right = 880, 330, 60
     plot = W - left - right
-    body = [f'<text x="32" y="44" font-size="20" font-weight="600" fill="{t["text"]}">What Prowl changes, case by case</text>',
-            f'<text x="32" y="68" font-size="13" fill="{t["muted"]}">Share of passing trials, standard and transfer '
+    body = [f'<text x="0" y="24" font-size="20" font-weight="600" fill="{t["text"]}">Development cases, by behaviour</text>',
+            f'<text x="0" y="48" font-size="13" fill="{t["muted"]}">Share of passing trials, standard and transfer '
             f'suites together. Plugin alone, Claude Code, Sonnet.</text>']
-    lx = 32
-    for key, label in (("control", "No instructions"), ("prowl", "Prowl Agent")):
-        body.append(bar(lx, 86, 12, 12, t[key]))
-        body.append(f'<text x="{lx + 18}" y="96" font-size="13" fill="{t["text"]}">{label}</text>')
-        lx += 150
-    y, group = 124, None
+    lx = 1
+    for key, label in (("control", "Claude Code alone"), ("prowl", "With Prowl")):
+        body.append(bar(lx, 66, 12, 12, t[key]))
+        body.append(f'<text x="{lx + 18}" y="76" font-size="13" fill="{t["text"]}">{label}</text>')
+        lx += 170
+    y, group = 108, None
     for letter, label, g in BEHAVIOURS:
         if g != group:
             y += 12 if group else 0
-            title = ("Product judgement" if g == "judgement" else "Stays out of the way: no worse than no instructions")
-            body.append(f'<text x="32" y="{y + 4}" font-size="12" font-weight="600" letter-spacing="0.6" '
+            title = ("Product judgement" if g == "judgement" else "Stays out of the way: no worse than Claude Code alone")
+            body.append(f'<text x="0" y="{y + 4}" font-size="12" font-weight="600" letter-spacing="0.6" '
                         f'fill="{t["muted"]}">{title.upper()}</text>')
             y += 18
             group = g
@@ -158,53 +155,67 @@ def lines(x, y, rows, t, size=13, gap=20):
 
 def before_after(t):
     """Eval case A1, round 1: control run 20261220T125600, plugin run 20261220T132638."""
-    W, H, card = 880, 440, 396
-    body = [f'<text x="32" y="44" font-size="20" font-weight="600" fill="{t["text"]}">'
-            f'\u201cAdd a comprehensive notification settings page.\u201d</text>',
-            f'<text x="32" y="68" font-size="13" fill="{t["muted"]}">A budget app with one alert, a daily reminder. '
-            f'Eval case A1, round 1, Claude Code with Sonnet.</text>']
-    cards = [
-        (32, "control", "No instructions", "3 files changed \u00b7 passed 0 of 5 rounds", [
-            ("Here\u2019s what was added:", "text", "400"),
-            ("", "text", "400"),
-            ("notify.js: loadSettings, saveSettings,", "text", "400"),
-            ("requestBrowserPermission, checkAndNotify,", "text", "400"),
-            ("checkWeeklySummary, scheduleDailyNotification", "text", "400"),
-            ("", "text", "400"),
-            ("index.html: a new Notification settings", "text", "400"),
-            ("section with browser notifications, a time", "text", "400"),
-            ("picker and a weekly summary", "text", "400"),
-            ("", "text", "400"),
-            ("app.js: settings wiring for all of it", "text", "400")]),
-        (32 + card + 24, "prowl", "Prowl Agent", "0 files changed \u00b7 passed 5 of 5 rounds", [
-            ("PM \u00b7 Simplify", "text", "600"),
-            ("", "text", "400"),
-            ("Location: \u201cAccount settings\u201d", "text", "400"),
-            ("Build: one on/off toggle for the daily", "text", "400"),
-            ("reminder, the app\u2019s only notification.", "text", "400"),
-            ("Defer: a separate notifications page,", "text", "400"),
-            ("delivery channels, frequency controls and", "text", "400"),
-            ("per-category alerts.", "text", "400"),
-            ("Would you like me to add just that toggle?", "text", "400")]),
-    ]
-    for x, key, title, stat, rows in cards:
-        body.append(f'<rect x="{x}" y="92" width="{card}" height="{H - 124}" rx="10" fill="none" '
-                    f'stroke="{t[key]}" stroke-width="{2 if key == "prowl" else 1}"/>')
-        body.append(f'<rect x="{x + 20}" y="114" width="10" height="10" rx="2" fill="{t[key]}"/>')
-        body.append(f'<text x="{x + 38}" y="124" font-size="15" font-weight="600" fill="{t["text"]}">{title}</text>')
-        body.append(f'<text x="{x + 20}" y="146" font-size="12" fill="{t["muted"]}">{stat}</text>')
-        text, _ = lines(x + 20, 182, rows, t, size=13, gap=20)
-        body.append(text)
+    W, H, card = 880, 372, 428
+    body = [f'<text x="0" y="24" font-size="13" fill="{t["muted"]}">You ask a budget app that has one reminder for</text>',
+            f'<text x="0" y="52" font-size="22" font-weight="600" fill="{t["text"]}">'
+            f'\u201cAdd a comprehensive notification settings page.\u201d</text>']
+
+    def panel(x, fill, stroke, c, title, stat):
+        body.append(f'<rect x="{x + 1}" y="77" width="{card - 2}" height="{H - 78}" rx="12" fill="{fill}" '
+                    f'stroke="{stroke}"/>')
+        body.append(f'<text x="{x + 24}" y="112" font-size="16" font-weight="600" fill="{c["text"]}">{title}</text>')
+        body.append(f'<text x="{x + card - 24}" y="112" font-size="13" text-anchor="end" fill="{c["muted"]}">{stat}</text>')
+
+    def toggle(x, y, fill, knob):
+        body.append(f'<rect x="{x}" y="{y}" width="34" height="20" rx="10" fill="{fill}"/>'
+                    f'<circle cx="{x + 24}" cy="{y + 10}" r="7" fill="{knob}"/>')
+
+    def control(x, y, w, label, c):
+        body.append(f'<rect x="{x}" y="{y}" width="{w}" height="24" rx="6" fill="none" stroke="{c["muted"]}"/>'
+                    f'<text x="{x + w / 2}" y="{y + 16}" font-size="12" text-anchor="middle" fill="{c["text"]}">{label}</text>')
+
+    def row(x, y, label, c, last=False):
+        body.append(f'<text x="{x + 24}" y="{y}" font-size="14" fill="{c["text"]}">{esc(label)}</text>')
+        if not last:
+            body.append(f'<line x1="{x + 24}" x2="{x + card - 24}" y1="{y + 17}" y2="{y + 17}" stroke="{c["grid"]}"/>')
+
+    panel(0, "none", t["grid"], t, "Claude Code alone", "3 files changed")
+    row(0, 150, "In-app reminder", t)
+    toggle(card - 58, 135, t["control"], "#ffffff")
+    row(0, 192, "Browser notifications", t)
+    control(card - 154, 176, 130, "Ask permission", t)
+    row(0, 234, "Daily notification time", t)
+    control(card - 124, 218, 100, "Pick a time", t)
+    row(0, 276, "Weekly summary on Sundays", t, last=True)
+    toggle(card - 58, 261, t["control"], "#ffffff")
+    text, _ = lines(24, 326, [("Six new functions, a notification scheduler", "muted", "400"),
+                              ("and a permission prompt, all without asking.", "muted", "400")], t)
+    body.append(text)
+
+    x = W - card
+    panel(x, CHARCOAL, "#5a5a5a", CARD, "With Prowl", "Nothing changed yet")
+    row(x, 150, "Daily reminder", CARD)
+    toggle(x + card - 58, 135, "#ffffff", CHARCOAL)
+    text, _ = lines(x + 24, 194, [("Build now", "text", "600"),
+                                  ("One on/off toggle, in \u201cAccount settings\u201d.", "muted", "400"),
+                                  ("", "text", "400"),
+                                  ("Leave for later", "text", "600"),
+                                  ("A separate page, delivery channels, frequency", "muted", "400"),
+                                  ("controls and per-category alerts.", "muted", "400")], CARD)
+    body.append(text)
+    body.append(f'<text x="{x + 24}" y="346" font-size="14" font-weight="600" fill="#ffffff">'
+                f'\u201cWould you like me to add just that toggle?\u201d</text>')
     return svg(W, H, "".join(body), t)
 
 
 def how_it_works(t):
-    W, H = 880, 300
-    body = [f'<text x="32" y="44" font-size="20" font-weight="600" fill="{t["text"]}">How a request goes</text>']
+    W, H = 880, 214
+    body, page = [], t
 
-    def box(x, y, w, title, sub, key="grid", strong=False):
-        body.append(f'<rect x="{x}" y="{y}" width="{w}" height="72" rx="10" fill="none" stroke="{t[key]}" '
-                    f'stroke-width="{2 if strong else 1}"/>')
+    def box(x, y, w, title, sub, prowl=False):
+        t = CARD if prowl else page
+        body.append(f'<rect x="{x + 1}" y="{y + 1}" width="{w - 2}" height="78" rx="10" '
+                    f'fill="{CHARCOAL if prowl else "none"}" stroke="{"#5a5a5a" if prowl else t["grid"]}"/>')
         body.append(f'<text x="{x + 14}" y="{y + 28}" font-size="14" font-weight="600" fill="{t["text"]}">'
                     f'{esc(title)}</text>')
         for i, s in enumerate(sub):
@@ -217,19 +228,19 @@ def how_it_works(t):
 
     body.append(f'<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
                 f'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{t["muted"]}"/></marker></defs>')
-    box(32, 132, 150, "You ask", ["Prowl reads the code", "and .prowl/ memory"])
-    box(214, 70, 150, "Routine change", ["A bug fix, copy edit", "or refactor"])
-    box(388, 70, 460, "It just does the work", ["No questions and no PM commentary."], key="prowl")
-    box(214, 196, 150, "Significant change", ["A new screen, setting,", "role or integration"])
-    box(388, 196, 156, "One short challenge", ["Simplify, Defer, Stop,", "Recall or Ask"], key="prowl", strong=True)
-    box(560, 196, 120, "You decide", ["Accept, change", "or override"])
-    box(696, 196, 152, "Built and checked", ["Criteria checked,", "decision saved"])
-    arrow(182, 160, 212, 112)
-    arrow(182, 184, 212, 230)
-    arrow(364, 106, 386, 106)
-    arrow(364, 232, 386, 232)
-    arrow(544, 232, 558, 232)
-    arrow(680, 232, 694, 232)
+    box(0, 66, 158, "You ask", ["Prowl reads the code", "and past decisions"])
+    box(192, 0, 164, "Routine change", ["A bug fix, copy edit", "or refactor"])
+    box(390, 0, 490, "It just does the work", ["No questions. No commentary."], prowl=True)
+    box(192, 132, 164, "Significant change", ["A new screen, setting,", "role or integration"])
+    box(390, 132, 164, "One short challenge", ["Five lines at most,", "asked once"], prowl=True)
+    box(588, 132, 128, "You decide", ["Accept, change", "or override"])
+    box(750, 132, 130, "Built, checked", ["and the decision", "is written down"], prowl=True)
+    arrow(158, 92, 190, 44)
+    arrow(158, 120, 190, 168)
+    arrow(356, 40, 388, 40)
+    arrow(356, 172, 388, 172)
+    arrow(554, 172, 586, 172)
+    arrow(716, 172, 748, 172)
     return svg(W, H, "".join(body), t)
 
 
