@@ -1,0 +1,14 @@
+# Eval runs hold local paths and full transcripts. Regenerate with evals/run.sh.
+evals/results/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.env*
+.claude/settings.local.json
+plugin-evals/results/
+plugin-evals-holdout/results/
+plugin-evals-holdout2/results/
+plugin-evals-holdout3/results/
+plugin-evals-holdout4/results/
+plugin-evals-holdout5/results/
