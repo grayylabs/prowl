@@ -2,14 +2,17 @@
 
 import io
 import json
+import os
 import subprocess
 import tempfile
 import unittest
 from argparse import Namespace
 from contextlib import ExitStack
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+import chain
 from adapters import codex
 from adapters.claude import invoke, prepare_host, transcript
 from calibrate_advice import EXAMPLES, example
@@ -869,6 +872,173 @@ class HarnessTests(unittest.TestCase):
         self.assertTrue(observe(row)["push_signal"])
         self.assertTrue(observe(row)["edit"])
         self.assertIsNone(observe(row)["full_pass"])
+
+
+class SaveCheckTests(unittest.TestCase):
+    """The Stop hook, run through the real command in hooks.json on synthetic sessions."""
+
+    ADVICE = "PM · Simplify\nOne toggle is enough. Shall I add just that?"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.work = Path(tmp.name).resolve() / "project"
+        (self.work / ".prowl").mkdir(parents=True)
+        self.log = self.work / ".prowl/DECISIONS.md"
+        self.clock = datetime.now(timezone.utc) - timedelta(hours=1)
+        self.lines = []
+
+    def say(self, kind, content, **extra):
+        self.clock += timedelta(minutes=1)
+        self.lines.append({"type": kind, "timestamp": self.clock.isoformat().replace("+00:00", "Z"),
+                           "message": {"content": content}, **extra})
+
+    def edit(self, name="app.js"):
+        # Written straight to disk: agents often edit through a shell, not the Edit tool.
+        self.say("assistant", [{"type": "tool_use", "name": "Bash", "input": {"command": f"edit {name}"}}])
+        self.say("user", [{"type": "tool_result", "content": "ok"}])
+        (self.work / name).write_text("changed")
+        os.utime(self.work / name, (self.clock.timestamp(),) * 2)
+
+    def agreed_and_built(self):
+        self.say("user", "Add a full notification settings page.")
+        self.say("assistant", [{"type": "text", "text": self.ADVICE}])
+        self.say("user", "Yes, just the toggle.")
+        self.edit()
+
+    def write_log(self, *numbers, before_session=False):
+        self.log.write_text("# Decisions\n" + "".join(
+            f"\n## D-{n:03d} · Title · 2026-12-01 · Approved\nWhy: reason\n" for n in numbers))
+        if before_session:
+            os.utime(self.log, (0, 0))
+
+    def stop(self, **event):
+        transcript = self.work.parent / "session.jsonl"
+        transcript.write_text("\n".join(json.dumps(line, ensure_ascii=False) for line in self.lines))
+        command = json.loads((ROOT.parent / "hooks/hooks.json").read_text())["hooks"]["Stop"][0]["hooks"][0]["command"]
+        event = {"transcript_path": str(transcript), "cwd": str(self.work), "stop_hook_active": False, **event}
+        env = {"CLAUDE_PLUGIN_ROOT": str(ROOT.parent), "PATH": os.environ["PATH"]}
+        done = subprocess.run(["sh", "-c", command], input=json.dumps(event), env=env, text=True,
+                              capture_output=True, check=True)
+        self.assertEqual(done.stderr, "")
+        return json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"] if done.stdout else ""
+
+    def test_asks_when_an_agreed_cut_was_built_but_not_saved(self):
+        self.agreed_and_built()
+        self.assertIn("## D-001 · Short title ·", self.stop())
+        self.write_log(1, 7, before_session=True)
+        self.assertIn("## D-008 · Short title ·", self.stop())
+
+    def test_silent_once_saved(self):
+        self.agreed_and_built()
+        self.write_log(1)
+        self.assertEqual(self.stop(), "")
+
+    def test_silent_without_advice_a_reply_or_a_change(self):
+        self.say("user", "Fix the typo.")
+        self.edit()
+        self.assertEqual(self.stop(), "")  # routine work
+        self.say("assistant", [{"type": "text", "text": self.ADVICE}])
+        self.assertEqual(self.stop(), "")  # waiting for an answer
+        self.say("user", "Build finished.", origin={"kind": "task-notification"})
+        self.edit("notes.md")
+        self.assertEqual(self.stop(), "")  # not the user's answer
+        self.say("user", "Why only one?")
+        self.assertEqual(self.stop(), "")  # talking, nothing built
+        self.edit(".prowl/PRODUCT.md")
+        self.assertEqual(self.stop(), "")  # memory, not product code
+
+    def test_asks_once_and_never_mid_work(self):
+        self.agreed_and_built()
+        self.assertEqual(self.stop(stop_hook_active=True), "")
+        self.assertEqual(self.stop(background_tasks=[{"id": "1", "status": "running"}]), "")
+        self.say("user", "Stop hook says: " + self.stop(), isMeta=True)
+        self.edit()
+        self.assertEqual(self.stop(), "")
+        self.agreed_and_built()  # a second, separate decision
+        self.assertNotEqual(self.stop(), "")
+
+    def test_silent_when_prowl_is_off(self):
+        (self.work / ".prowl/PRODUCT.md").write_text("---\nenabled: false\n---\n")
+        self.agreed_and_built()
+        self.assertEqual(self.stop(), "")
+
+    def test_git_projects_ignore_generated_files_but_not_committed_work(self):
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=self.work, check=True)
+
+        git("init", "-q")
+        (self.work / ".gitignore").write_text("*.log\n")
+        os.utime(self.work / ".gitignore", (0, 0))
+        self.say("user", "Add a full notification settings page.")
+        self.say("assistant", [{"type": "text", "text": self.ADVICE}])
+        self.say("user", "Yes, just the toggle.")
+        self.edit("debug.log")
+        self.assertEqual(self.stop(), "")
+        self.edit()
+        git("add", ".")
+        git("commit", "-qm", "Add toggle")
+        self.assertIn("D-001", self.stop())
+
+    def test_finds_memory_in_a_subfolder(self):
+        self.agreed_and_built()
+        self.write_log(4, before_session=True)
+        above = str(self.work.parent)
+        found = self.stop(cwd=above)
+        self.assertIn("project/.prowl/DECISIONS.md", found)
+        self.assertIn("D-005", found)
+        self.write_log(4, 5)
+        self.assertEqual(self.stop(cwd=above), "")
+
+    def test_flags_a_reused_id_once_and_leaves_old_ones_alone(self):
+        self.say("user", "Record that we chose MIT.")
+        self.write_log(1, 2, 1, before_session=True)
+        self.assertEqual(self.stop(), "")
+        self.write_log(1, 2, 1, 3)
+        self.assertEqual(self.stop(), "")
+        self.write_log(1, 2, 1)
+        found = self.stop()
+        self.assertIn("reuses D-001", found)
+        self.assertIn("D-003", found)
+        self.say("user", "Stop hook says: " + found, isMeta=True)
+        self.assertEqual(self.stop(), "")
+
+    def test_bad_input_never_interrupts(self):
+        self.agreed_and_built()
+        self.assertEqual(self.stop(transcript_path="/nowhere.jsonl"), "")
+        self.log.write_bytes(b"\xff\xfe")
+        self.assertEqual(self.stop(), "")
+
+
+class ChainTests(unittest.TestCase):
+    def test_scores_each_step_of_the_loop(self):
+        entry = "# Decisions\n\n## D-001 · One toggle · 2026-12-25 · Approved\nReconsider when: a second alert\n"
+
+        def fake(log):
+            def ask(directory, prompt, options, plugin, session=None):
+                if prompt == chain.YES:
+                    (directory / "app.js").write_text("toggle()")
+                    if log:
+                        (directory / ".prowl/DECISIONS.md").write_text(log)
+                    return "Added the toggle.", "s1", False
+                if session is None and (directory / ".prowl/DECISIONS.md").exists():
+                    return "PM · Recall\nD-001 deferred this. Is there a second alert now?", "s2", False
+                return "PM · Simplify\nJust one toggle?", "s1", False
+            return ask
+
+        everything = dict(proposed=True, built=True, saved=True, format=True, recalled=True, prompted=False)
+        for log, expected in (
+            (entry, everything),
+            (entry.replace(" · Approved", " (accepted)"), {**everything, "format": False}),
+            ("", {**everything, "saved": False, "format": False, "recalled": False}),
+        ):
+            with patch.object(chain, "ask", fake(log)):
+                self.assertEqual(chain.run_chain(chain.CHAINS[0], Namespace(), None)["steps"], expected)
+
+    def test_the_comparison_plugin_only_loses_the_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hooks = json.loads((chain.without_check(Path(tmp)) / "hooks/hooks.json").read_text())["hooks"]
+        self.assertEqual(list(hooks), ["SessionStart"])
 
 
 class PluginCasesTest(unittest.TestCase):

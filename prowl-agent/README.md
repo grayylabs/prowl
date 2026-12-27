@@ -213,6 +213,10 @@ Two plain files in your repository, yours to read, edit and commit:
 - `.prowl/DECISIONS.md`: material decisions with an ID, a reason and a "reconsider
   when" condition. Decisions are superseded, never renumbered.
 
+In Claude Code, a small check runs when a turn ends. If you settled a question Prowl
+raised and files changed, but nothing was written to `DECISIONS.md`, it asks Claude once
+to save it. The rest of the time it says nothing.
+
 Uninstalling the plugin leaves both files where they are.
 
 ## FAQ
@@ -233,8 +237,10 @@ No. It advises once and you decide. It doesn't stop tool calls or refuse work.
 <details>
 <summary><strong>Does it send my code anywhere?</strong></summary>
 
-No. The plugin only reads local files into your agent's session. Nothing leaves your
-machine beyond what your coding agent already sends.
+No. The plugin only reads local files into your agent's session. When a turn ends, the
+save check also reads that session's transcript on your machine, to see whether a
+decision was missed. Nothing leaves your machine beyond what your coding agent already
+sends.
 </details>
 
 <details>
@@ -256,6 +262,8 @@ manager" instruction scored 38%, about the same as no instructions at all.
 
 - The rules are instructions, not enforcement. A model can still miss them.
 - Acceptance is a self-review unless you ask an independent reviewer.
+- The save check needs `python3` and works in Claude Code only. It can't tell when you
+  turn an idea down and nothing gets built, so ask Prowl to record that.
 - A model can't tell you whether real users want a feature. Prowl says so.
 - The rules add about 3,000 tokens to each session.
 

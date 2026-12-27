@@ -210,8 +210,10 @@ I wouldn't claim that yet. For the release note, something like “Earn a
 badge for a seven-day workout streak” describes what it does.
 
 Append only confirmed material scope decisions, overrides, deferrals or objective
-changes to .prowl/DECISIONS.md. Use the next unused D-NNN ID, title, date and
-status in a heading, then reason, approval and reconsideration condition.
+changes to .prowl/DECISIONS.md. Do it in the turn the user settles them, before
+you report the work as done, and create the file if it doesn't exist. Head each
+entry like “## D-003 · Short title · 2026-01-31 · Approved” with the next unused
+ID, then give the reason, approval and reconsideration condition.
 Preserve earlier entries, supersede by ID and respect user edits.
 
 ## Explicit requests

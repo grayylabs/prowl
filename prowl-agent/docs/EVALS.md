@@ -72,6 +72,9 @@ rules were pinned. The offer has since been dropped because the plugin alone is 
 These are development benchmarks on small fixtures. They show how Prowl behaves in
 controlled cases, not whether real users get better products.
 
+All scores on this page were measured before 0.3.0 reworded the rule for saving decisions.
+The full suites haven't been run again since.
+
 ## Run it yourself
 
 You need Python 3.9+ with PyYAML, or [uv](https://docs.astral.sh/uv/). These two
@@ -107,6 +110,16 @@ claude plugin eval --eval-dir plugin-evals --scaffold --allow-tools Edit Write \
 
 Add `--runs 1` for a quick pass and `--case A1` for one case. Without `--no-publish` the
 report is published to claude.ai.
+
+**The whole loop.** [`evals/chain.py`](../evals/chain.py) runs three live turns per chain: a
+broad request, your "yes" in the same session, then a new session that asks for something the
+first one deferred. It checks that Prowl proposed a cut, built it, saved one well-formed
+decision and recalled it later. It has no published score yet.
+
+```sh
+python3 evals/chain.py                   # 5 rounds of 2 chains, 30 Sonnet calls
+python3 evals/chain.py --without-check   # the same without the end-of-turn save check
+```
 
 Results are written to `evals/results/<run>/` with every transcript, diff and grade.
 `summary.json` holds the pass counts. Grades where the scripted checks and the
