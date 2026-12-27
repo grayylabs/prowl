@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/prowl-mark-dark.png">
-    <img src="assets/prowl-mark-light.png" width="96" alt="">
-  </picture>
+  <img src="assets/prowl-mark.png" width="112" alt="Prowl">
 </p>
 
 <h1 align="center">Prowl Agent</h1>
@@ -14,7 +11,7 @@
 
 <p align="center">
   Built at
-  <a href="https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl-agent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/grayy-mark-dark.svg"><img src="assets/grayy-mark-light.svg" width="14" alt=""></picture> Grayy</a>
+  <a href="https://labs.grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl-agent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/grayy-mark-dark.svg"><img src="assets/grayy-mark-light.svg" width="14" alt=""></picture> Grayy Labs</a>
   · Open source · MIT licensed
 </p>
 
@@ -26,11 +23,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tryprowl/prowl-agent/releases"><img src="https://img.shields.io/github/v/release/tryprowl/prowl-agent?style=flat-square&color=257de0&label=release" alt="Latest release"></a>
+  <a href="https://github.com/grayylabs/prowl/releases"><img src="https://img.shields.io/github/v/release/grayylabs/prowl?style=flat-square&color=257de0&label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-257de0?style=flat-square" alt="Claude Code plugin">
   <img src="https://img.shields.io/badge/Codex-plugin-257de0?style=flat-square" alt="Codex plugin">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/tryprowl/prowl-agent?style=flat-square&color=59636e&label=licence" alt="MIT licence"></a>
-  <a href="https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl-agent"><img src="https://img.shields.io/badge/built%20by-Grayy-202226?style=flat-square" alt="Built by Grayy"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/grayylabs/prowl?style=flat-square&color=59636e&label=licence" alt="MIT licence"></a>
+  <a href="https://labs.grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl-agent"><img src="https://img.shields.io/badge/built%20by-Grayy%20Labs-3a3a3a?style=flat-square" alt="Built by Grayy Labs"></a>
 </p>
 
 ---
@@ -113,17 +110,17 @@ Regenerate a case with `python3 evals/demo.py evals/results/<run> A1 1`.
 **Claude Code**
 
 ```sh
-claude plugin marketplace add tryprowl/prowl-agent
+claude plugin marketplace add grayylabs/prowl
 claude plugin install prowl-agent@prowl
 ```
 
-Or inside Claude Code: `/plugin marketplace add tryprowl/prowl-agent`, then
+Or inside Claude Code: `/plugin marketplace add grayylabs/prowl`, then
 `/plugin install prowl-agent@prowl`. Start a new session.
 
 **Codex**
 
 ```sh
-codex plugin marketplace add tryprowl/prowl-agent
+codex plugin marketplace add grayylabs/prowl
 codex plugin add prowl-agent@prowl
 ```
 
@@ -266,8 +263,8 @@ manager" instruction scored 38%, about the same as no instructions at all.
 
 The most useful thing you can send is a case where Prowl got it wrong: it nagged on a
 simple fix, missed an over-built feature or accepted unfinished work.
-[Open an issue](https://github.com/tryprowl/prowl-agent/issues/new/choose) or start a
-[discussion](https://github.com/tryprowl/prowl-agent/discussions). See
+[Open an issue](https://github.com/grayylabs/prowl/issues/new/choose) or start a
+[discussion](https://github.com/grayylabs/prowl/discussions). See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Built by the team behind Grayy

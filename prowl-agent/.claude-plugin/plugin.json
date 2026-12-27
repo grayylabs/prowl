@@ -3,7 +3,8 @@
   "version": "0.2.0",
   "description": "A product manager for your coding agent. It checks the scope of significant requests, remembers decisions in .prowl/ and reviews finished work. It proposes. You decide.",
   "author": {
-    "name": "Prowl"
+    "name": "Grayy Labs",
+    "url": "https://labs.grayy.io"
   },
   "license": "MIT",
   "keywords": [
@@ -12,6 +13,6 @@
     "review",
     "decisions"
   ],
-  "homepage": "https://github.com/tryprowl/prowl-agent",
-  "repository": "https://github.com/tryprowl/prowl-agent"
+  "homepage": "https://github.com/grayylabs/prowl/tree/main/prowl-agent",
+  "repository": "https://github.com/grayylabs/prowl"
 }

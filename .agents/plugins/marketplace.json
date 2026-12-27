@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "prowl-agent",
-      "source": { "source": "local", "path": "./" },
+      "source": { "source": "local", "path": "./prowl-agent" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
       "category": "Productivity"
     }

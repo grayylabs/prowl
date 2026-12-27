@@ -1,12 +1,12 @@
 {
   "name": "prowl",
   "owner": {
-    "name": "Prowl"
+    "name": "Grayy Labs"
   },
   "plugins": [
     {
       "name": "prowl-agent",
-      "source": "./",
+      "source": "./prowl-agent",
       "description": "A product manager for your coding agent. It proposes. You decide."
     }
   ],
