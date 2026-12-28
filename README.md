@@ -187,8 +187,9 @@ On the 33 cases we developed against, Prowl scores 96%. A plain "act like a prod
 prompt scored 39% there, about the same as no prompt at all (37%). All of these scores were
 measured before 0.3.0, which changed how decisions are saved.
 
-These are small sample projects graded by another model, not proof from real users. The cases,
-the method and how to run them yourself are in **[the evals](prowl-agent/docs/EVALS.md)**.
+These are small sample projects, with Claude Sonnet doing both the work and the grading, not
+proof from real users. The cases, the method and how to run them yourself are in
+**[the evals](prowl-agent/docs/EVALS.md)**.
 
 <details>
 <summary>Development results by behaviour</summary>
@@ -295,17 +296,18 @@ fix, missed an overbuilt feature or accepted unfinished work.
 ## Why we built it
 
 We made Prowl while working on [Grayy](https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl),
-an AI-native reading platform. Coding agents had made building easy. Deciding what was worth
-building was as hard as ever. Our agents were great at *how*, and we wanted something that
-would occasionally ask *why*.
+a reading platform for questions that aren't black and white. Coding agents had made building
+easy. Deciding what was worth building was as hard as ever. Our agents were great at *how*,
+and we wanted something that would occasionally ask *why*.
 
 <p align="center">
   <a href="https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl"><img src="prowl-agent/assets/grayy-reader.png" width="880" alt="A chapter in Grayy's reader: The Great Divergence as an Empirical Puzzle, drawing on 13 sources, with a numbered citation in the text and buttons for Contents, Sources and Ask Grayy."></a>
 </p>
 
-Bring Grayy a question you're still working through, and it writes a book-length reading
-around it. It draws on over 3,000 curated books, papers and case studies, and traces every
-idea back to its source. **[Explore Grayy →](https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl)**
+Bring Grayy a question, a problem, or something you're curious about. It draws together
+thinking from books, research and case studies into one clear read, starting from what you
+already know. It's written with AI, from sources you can check.
+**[Explore Grayy →](https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl)**
 
 ## Licence
 
