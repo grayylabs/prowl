@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="#you-asked-for-a-settings-page">The idea</a> ·
   <a href="#install">Install</a> ·
   <a href="#what-changes">What changes</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -24,11 +25,14 @@
 
 ---
 
-Coding agents build whatever you ask for, exactly as big as you asked for it. Prowl adds
-the question a good product manager would ask first: *is this the right thing to build?*
+## You asked for a settings page
 
-It reads your code, suggests the smallest version that solves the problem, remembers what
-you decided and checks the finished work. For a bug fix or a copy edit, it says nothing.
+Your app has one thing to set.
+
+A coding agent won't mention that. It builds whatever you ask for, exactly as big as you asked
+for it, and now you have four controls, a permission prompt and three changed files to look
+after. Prowl adds the question a good product manager would ask first: *is this the right thing
+to build?*
 
 <p align="center">
   <picture>
@@ -38,6 +42,9 @@ you decided and checks the finished work. For a bug fix or a copy edit, it says 
 </p>
 
 Say yes and it adds the toggle. Say "build the whole page" and it does, without arguing.
+
+Prowl reads your code, suggests the smallest version that solves the problem, remembers what
+you decided and checks the finished work. For a bug fix or a copy edit, it says nothing.
 
 <details>
 <summary>Read both replies in full</summary>
@@ -90,8 +97,12 @@ codex plugin add prowl-agent@prowl
 
 In Codex, open `/hooks` and trust Prowl's two session hooks. It skips them until you do.
 
-Start a new session in your project and type `pm-init`. Prowl reads the repository, tells
-you what it thinks the product is and saves nothing until you confirm.
+Start a new session in your project and type:
+
+> pm-init
+
+Prowl reads the repository, tells you what it thinks the product is and saves nothing until
+you confirm.
 
 No account, no server, no API key.
 
@@ -149,13 +160,24 @@ again.
 
 ### It remembers why
 
-Agents forget what you agreed last week. Prowl keeps two plain files in your repository,
-yours to read, edit and commit:
+Agents forget what you agreed last week. Prowl writes your decisions down, with the reason and
+with what would change your mind.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="prowl-agent/assets/memory-dark.svg">
+    <img src="prowl-agent/assets/memory-light.svg" width="880" alt="An example. On 10 December you ask for team workspaces. Prowl suggests one owner for now, because permissions and invitations would delay reliable task tracking, and you agree. It is written down as D-004, deferred, reconsider when two people need to edit the same list. A month later you ask for them again. Prowl brings up D-004 and asks whether two people now need to edit the same list. If they do, you build it.">
+  </picture>
+</p>
+
+It keeps two plain files in your repository, yours to read, edit and commit:
 
 - **`.prowl/PRODUCT.md`** says what the product is, who it's for and what it isn't.
 - **`.prowl/DECISIONS.md`** records what you decided, why, and when to think again.
 
-An entry looks like this:
+<details>
+<summary>What an entry looks like</summary>
+<br>
 
 ```markdown
 ## D-004 · Team workspaces · 2026-12-10 · Deferred
@@ -163,9 +185,7 @@ Decision: Keep one owner until a shared task list is needed.
 Why: Permissions and invitations would delay reliable personal task tracking.
 Reconsider when: two people need to edit the same list.
 ```
-
-Ask for team workspaces next month and Prowl brings up D-004, then asks whether two people
-now need to edit the same list.
+</details>
 
 In Claude Code, a small check also runs when a turn ends. If you settled something and it wasn't
 written down, it asks Claude once to save it. The rest of the time it says nothing.
@@ -310,6 +330,11 @@ Bring Grayy a question, a problem, or something you're curious about. It draws t
 thinking from books, research and case studies into one clear read, starting from what you
 already know. It's written with AI, from sources you can check.
 **[Explore Grayy →](https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl)**
+
+| Also from Grayy Labs | |
+|---|---|
+| **[Watchdawg](https://github.com/grayylabs/watchdawg)** | Cleans up your codebase and shows you that nothing broke |
+| **[Pawse](https://github.com/grayylabs/pawse)** | A guard for AI chats, for when somebody may be in danger |
 
 ## Licence
 

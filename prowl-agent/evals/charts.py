@@ -244,10 +244,32 @@ def how_it_works(t):
     return svg(W, H, "".join(body), t)
 
 
+def memory(t):
+    """One decision, kept for a month. The entry is the example in the README."""
+    W, H, body = 880, 268, []
+    steps = [
+        (1, 270, "10 December", "You ask for team workspaces", ["Prowl suggests one owner for now.", "Permissions and invitations would", "delay reliable task tracking.", "", "You agree."], False),
+        (291, 298, "Written down", "D-004 \u00b7 Team workspaces", ["Deferred.", "", "Reconsider when: two people need", "to edit the same list."], True),
+        (609, 270, "A month later", "You ask for them again", ["Prowl brings up D-004, and asks", "whether two people now need to", "edit the same list.", "", "If they do, you build it."], False),
+    ]
+    body.append(f'<path d="M8,12 H872" stroke="{t["grid"]}" stroke-width="2"/>')
+    for x, w, when, title, rows, prowl in steps:
+        c = CARD if prowl else t
+        body.append(f'<circle cx="{x + 8}" cy="12" r="6" fill="{t["prowl"]}"/>')
+        body.append(f'<text x="{x}" y="46" font-size="13" fill="{t["muted"]}">{esc(when)}</text>')
+        body.append(f'<rect x="{x}" y="62" width="{w}" height="196" rx="12" fill="{CHARCOAL if prowl else "none"}" '
+                    f'stroke="{"#5a5a5a" if prowl else t["grid"]}"/>')
+        body.append(f'<text x="{x + 20}" y="98" font-size="16" font-weight="600" fill="{c["text"]}">{esc(title)}</text>')
+        body.append("".join(
+            f'<text x="{x + 20}" y="{128 + 22 * i}" font-size="14" fill="{c["muted"]}">{esc(row)}</text>'
+            for i, row in enumerate(rows) if row))
+    return svg(W, H, "".join(body), t)
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     for name, draw in (("results", headline), ("behaviours", behaviours), ("before-after", before_after),
-                       ("how-it-works", how_it_works)):
+                       ("how-it-works", how_it_works), ("memory", memory)):
         for mode, theme in THEMES.items():
             (OUT / f"{name}-{mode}.svg").write_text(draw(theme))
             print(OUT / f"{name}-{mode}.svg")
