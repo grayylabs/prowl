@@ -323,12 +323,10 @@ and we wanted something that would occasionally ask *why*.
 Initial concept by [@roysaptaborna](https://github.com/roysaptaborna).
 
 <p align="center">
-  <a href="https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl"><img src="prowl-agent/assets/grayy-reader.png" width="880" alt="A chapter in Grayy's reader: The Great Divergence as an Empirical Puzzle, drawing on 13 sources, with a numbered citation in the text and buttons for Contents, Sources and Ask Grayy."></a>
+  <a href="https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl"><img src="prowl-agent/assets/grayy.png" width="880" alt="Grayy's home page in dark mode: Some questions deserve more than an answer. Around the headline float some of its sources, such as Four Thousand Weeks by Oliver Burkeman, Deep Work by Cal Newport and Boston's Big Dig."></a>
 </p>
 
-Bring Grayy a question, a problem, or something you're curious about. It draws together
-thinking from books, research and case studies into one clear read, starting from what you
-already know. It's written with AI, from sources you can check.
+Grayy starts from what you already know. It's written with AI, from sources you can check.
 **[Explore Grayy →](https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl)**
 
 | Also from Grayy Labs | |
