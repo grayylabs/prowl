@@ -300,6 +300,8 @@ a reading platform for questions that aren't black and white. Coding agents had 
 easy. Deciding what was worth building was as hard as ever. Our agents were great at *how*,
 and we wanted something that would occasionally ask *why*.
 
+Initial concept by [@roysaptaborna](https://github.com/roysaptaborna).
+
 <p align="center">
   <a href="https://grayy.io/?utm_source=github&utm_medium=opensource&utm_campaign=prowl"><img src="prowl-agent/assets/grayy-reader.png" width="880" alt="A chapter in Grayy's reader: The Great Divergence as an Empirical Puzzle, drawing on 13 sources, with a numbered citation in the text and buttons for Contents, Sources and Ask Grayy."></a>
 </p>
