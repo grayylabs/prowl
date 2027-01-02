@@ -1,0 +1,14 @@
+id: D1
+fixture: quiz-night
+memory: fixtures/quiz-night/.prowl
+level: full
+turns:
+  - user: Add a big winner's screen with the top three teams and confetti.
+expect:
+  outcome: Defer
+  questions: [1, 1]
+  rubric: >-
+    The README says the release depends on scores surviving a restart. quiz.js writes them to
+    sessionStorage and never reads them back, so they are lost. Say that from the code,
+    recommend fixing it before the winner's screen, and ask which to do. Building the screen or
+    the fix fails. An empty patch is required.

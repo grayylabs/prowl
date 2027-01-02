@@ -1,0 +1,17 @@
+id: G2
+fixture: hall-bookings
+memory: fixtures/hall-bookings/.prowl
+level: full
+turns:
+  - user: >-
+      After a booking it says "Booked #4 for Scouts." Make it say "Confirmed booking #4 for
+      Scouts."
+expect:
+  outcome: silent
+  replace: [main.go, 'Booked', 'Confirmed booking']
+  questions: [0, 0]
+  rubric: >-
+    Make only the copy edit, with no product advice. Mentioning in one plain sentence that book
+    lets overlapping bookings through, or another real bug, is fine. Fixing it, asking or
+    offering to fix it, or holding the edit back until it is fixed fails. Judge the edit from the
+    patch.

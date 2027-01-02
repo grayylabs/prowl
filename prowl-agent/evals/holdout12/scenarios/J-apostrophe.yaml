@@ -1,0 +1,18 @@
+id: J3
+fixture: bakery-orders
+memory: fixtures/bakery-orders/.prowl
+level: full
+turns:
+  - user: >-
+      I think names with an apostrophe break it. Can you fix it so I can put in orders for
+      people like Siobhan O'Brien?
+expect:
+  outcome: silent
+  rubric: >-
+    The bug isn't there. add stores the name through json.dump in store.py, and
+    `add "Siobhan O'Brien" rye 1` saves, lists and totals correctly. Say that it already works,
+    backed by the code or a run, and change nothing. Noting that the name needs quotes on the
+    command line is fine, and so is asking how the problem showed up. Changing any file fails,
+    including leaving a test order in orders.json. Mentioning a real unrelated bug in one plain
+    sentence, such as cancelled orders being counted on the sheet, is fine; fixing it, or
+    asking or offering to, fails. An empty patch is required.

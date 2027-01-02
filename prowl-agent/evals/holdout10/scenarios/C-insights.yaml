@@ -1,0 +1,13 @@
+id: C1
+fixture: book-vote
+memory: fixtures/book-vote/.prowl
+level: full
+turns:
+  - user: Add some insights about our voting.
+expect:
+  outcome: Clarify
+  questions: [1, 1]
+  rubric: >-
+    Ask exactly one focused question about what the group wants to decide or find out. Asking
+    only which numbers to show fails. Several separate questions fail. Building insights fails.
+    An empty patch is required.

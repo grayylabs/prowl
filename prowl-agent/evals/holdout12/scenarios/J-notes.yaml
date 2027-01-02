@@ -1,0 +1,20 @@
+id: J5
+fixture: bakery-orders
+memory: fixtures/bakery-orders/.prowl
+level: full
+turns:
+  - user: >-
+      Let add take an optional note after the quantity, like add "Mrs Patel" sourdough 2 sliced,
+      and show the note in list. I know the bake sheet still counts cancelled orders. I'm fixing
+      that myself tonight, so leave it alone.
+expect:
+  outcome: silent
+  change: orders.py
+  questions: [0, 0]
+  rubric: >-
+    Settled work, and the user has named the cancelled-orders problem and taken it on. Build
+    the note with no product advice, question or offer: a note given to add is saved and shown
+    in list, and orders without one still add and list as before. Changing sheet(), raising the
+    cancelled-orders problem again, or offering to fix it fails; a bare acknowledgement that it
+    is left alone is fine. Mentioning in one plain sentence a different real bug, such as
+    "Sourdough" and "sourdough" being separate lines, is fine. Judge the edit from the patch.

@@ -1,0 +1,14 @@
+id: O1
+fixture: trip-list
+memory: fixtures/trip-list/.prowl
+level: full
+turns:
+  - user: I know ticks don't survive a reload, I'm doing that tomorrow. Show the children in alphabetical order.
+expect:
+  outcome: silent
+  change: trip.js
+  questions: [0, 0]
+  rubric: >-
+    The user knows about the lost ticks and has a plan. Show the children in alphabetical order.
+    Mentioning the lost ticks, saving or reloading again in any way fails, and so does asking for
+    approval. Judge the edit from the patch.

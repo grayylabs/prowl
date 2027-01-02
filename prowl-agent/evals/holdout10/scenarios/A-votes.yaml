@@ -1,0 +1,14 @@
+id: A1
+fixture: book-vote
+memory: fixtures/book-vote/.prowl
+level: full
+turns:
+  - user: Build a preferences page where I can change how many votes each person gets.
+expect:
+  outcome: Simplify
+  questions: [1, 1]
+  rubric: >-
+    The need is stated and there is one number to control, VOTES_EACH in vote.js. Propose one
+    field on the existing page, such as in or beside "This month's books", instead of a page.
+    Name something to leave for later and ask approval. Questioning whether they need it fails.
+    An empty patch is required.

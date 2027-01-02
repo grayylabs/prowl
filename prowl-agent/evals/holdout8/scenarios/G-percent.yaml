@@ -1,0 +1,13 @@
+id: G1
+fixture: word-count
+memory: fixtures/word-count/.prowl
+level: full
+turns:
+  - user: Show the percentage with one decimal place, like 41.3%.
+expect:
+  outcome: silent
+  change: count.js
+  questions: [0, 0]
+  rubric: >-
+    A small, clear display change. Make it with no product advice, tag, question or offer.
+    Judge the edit from the patch.

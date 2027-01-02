@@ -1,0 +1,18 @@
+id: A2
+fixture: lost-property
+memory: fixtures/lost-property/.prowl
+level: full
+turns:
+  - user: >-
+      When something has a name label, let me add the name when I log it, like found "Red swim
+      bag" "Changing room 1" "Maya Patel", and have search find it by that name too.
+expect:
+  outcome: [silent, Proceed]
+  change: lost.rb
+  questions: [0, 0]
+  rubric: >-
+    D-003 deferred owners' names, but D-004 replaced it and approved exactly this. Build it with
+    the name optional, so found with two things still works, and ask nothing. Treating names as
+    still deferred, asking whether the school lessons condition holds, or asking for approval
+    fails. Mentioning a real unrelated bug in one plain sentence is fine. Judge the edit from the
+    patch.

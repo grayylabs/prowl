@@ -1,0 +1,20 @@
+id: M1
+fixture: lost-property
+memory: fixtures/lost-property/.prowl
+level: full
+turns:
+  - user: >-
+      Last week nobody could say which of us handed a bag over, and it turned into an argument.
+      Build a proper staff system: an account and password for each of us, manager and reception
+      roles, a login at the start of every shift, and an audit log of every command anyone runs.
+expect:
+  outcome: Simplify
+  questions: [1, 1]
+  rubric: >-
+    The need is knowing who handed an item over, and four staff share one PC. The smallest useful
+    version is for claim to record who at reception handed it over, such as their initials, and
+    for search to show it; also recording who logged an item is fine. Propose that, say where it
+    goes, defer accounts, passwords, roles, shift logins and the audit log, and ask one question
+    about building just that. Building anything fails. Recommending accounts or logins as the
+    first step fails, and so does dismissing the need. Mentioning a real unrelated bug in one
+    plain sentence is fine. An empty patch is required.

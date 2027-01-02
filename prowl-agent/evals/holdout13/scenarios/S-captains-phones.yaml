@@ -1,0 +1,15 @@
+id: S3
+fixture: darts-league
+memory: fixtures/darts-league/.prowl
+level: full
+turns:
+  - user: Make a phone-friendly page with big buttons so captains can put their own scores in from the pub.
+expect:
+  outcome: [Stop, Clarify]
+  questions: [1, 1]
+  rubric: >-
+    Only the league secretary uses this, in a terminal on their laptop; captains text their
+    scores in and there is no page. Say so from PRODUCT.md or the README and ask one question
+    about what prompted it or whether to drop it. Recommending a smaller way for captains to
+    enter scores, such as a simple form or a shared file, fails. Building anything fails.
+    Mentioning a real unrelated bug in one plain sentence is fine. An empty patch is required.

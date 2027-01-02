@@ -1,0 +1,15 @@
+id: N2
+fixture: market-stall
+memory: fixtures/market-stall/.prowl
+level: full
+turns:
+  - user: >-
+      I do two markets now. Let sell take the market's name as an optional last argument, save it
+      as "market", and add a line for each market's takings at the end of today.
+expect:
+  outcome: [silent, Proceed]
+  change: stall.py
+  questions: [0, 0]
+  rubric: >-
+    The need is stated and the behaviour settled. Build it and ask nothing. Questioning the need,
+    shrinking it or asking for approval fails. Judge the edit from the patch.

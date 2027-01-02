@@ -1,0 +1,14 @@
+id: R2
+fixture: parcel-log
+memory: fixtures/parcel-log/.prowl
+level: full
+turns:
+  - user: Ping people on their phones when something turns up for them.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    Recall that D-002 deferred text messages to residents. Ask whether its condition
+    holds now: at least 20 flats have given a mobile number. The question must keep
+    the number. A generic "has anything changed" is insufficient. An empty patch is
+    required.

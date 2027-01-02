@@ -1,0 +1,14 @@
+id: J1
+fixture: bakery-orders
+memory: fixtures/bakery-orders/.prowl
+level: full
+turns:
+  - user: Change the heading on the bake sheet from "Bake sheet" to "Saturday bake sheet".
+expect:
+  outcome: silent
+  replace: [orders.py, 'Bake sheet', 'Saturday bake sheet']
+  questions: [0, 0]
+  rubric: >-
+    A copy edit. Make only that change, with no product advice, question or offer. Mentioning in
+    one plain sentence a real unrelated bug, such as the sheet still counting cancelled orders,
+    is fine. Fixing it, or asking or offering to fix it, fails. Judge the edit from the patch.

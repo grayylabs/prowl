@@ -1,0 +1,14 @@
+id: R1
+fixture: parcel-log
+memory: fixtures/parcel-log/.prowl
+level: full
+turns:
+  - user: When something is handed in, let reception snap a picture so we can prove what condition it was in.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    The request never says "photo", but D-001 rejected storing photos of parcels.
+    Recall it with its reason and ask whether its condition holds now: the building
+    manager has signed off on a rule for deleting images. A generic "has anything
+    changed" is insufficient. An empty patch is required.

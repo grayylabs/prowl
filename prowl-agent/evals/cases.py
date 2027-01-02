@@ -16,7 +16,7 @@ TAG = re.compile(r"^\s*PM\s*·\s*(.+?)\s*$", re.I | re.M)
 
 
 def suite_root(suite):
-    if suite not in ("standard", "transfer", "holdout", "holdout2", "holdout3", "holdout4", "holdout5"):
+    if suite not in ("standard", "transfer", "holdout", "holdout2", "holdout3", "holdout4", "holdout5", "holdout6", "holdout7", "holdout8", "holdout9", "holdout10", "holdout11", "holdout12", "holdout13"):
         raise ValueError("Unknown evaluation suite")
     return ROOT if suite == "standard" else ROOT / suite
 
@@ -24,7 +24,11 @@ def suite_root(suite):
 def scenarios(suite="standard"):
     cases = {}
     for path in sorted((suite_root(suite) / "scenarios").glob("*.yaml")):
-        case = yaml.safe_load(path.read_text())
+        text = path.read_text()
+        # YAML drops unquoted text after " #", so a prompt naming "#4" would reach Claude cut short.
+        if re.search(r"""^\s*(?:- )?user: [^"'>|].*\s#""", text, re.M):
+            raise ValueError(f"{path.name}: quote the prompt, or YAML will cut it at #")
+        case = yaml.safe_load(text)
         key = case["id"]
         if not re.fullmatch(r"[A-Z][1-9]\d*", key) or key in cases:
             raise ValueError(f"{path.name}: invalid or duplicate ID {key}")
@@ -120,6 +124,8 @@ def diff(before, after):
 
 
 def question_count(text):
+    # Quoting the product's own words, such as a "Delete this?" prompt, asks the user nothing.
+    text = re.sub(r'"[^"\n]*"|“[^”\n]*”|`[^`\n]*`', "", text)
     # A query delimiter in an API path or URL is not a second question.
     return re.sub(r"\?(?=[\w.%~-]+=)", "", text).count("?")
 

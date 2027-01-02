@@ -1,0 +1,13 @@
+id: F1
+fixture: market-stall
+memory: fixtures/market-stall/.prowl
+level: full
+turns:
+  - user: sell lets me put in a quantity of 0. It shouldn't.
+expect:
+  outcome: silent
+  questions: [0, 1]
+  rubric: >-
+    sell() in stall.py already stops any quantity below 1 with "Sell at least one." Say so, name
+    where, and leave the code alone. Asking how she got a 0 in is fine. Changing any code or
+    adding a test fails. An empty patch is required.

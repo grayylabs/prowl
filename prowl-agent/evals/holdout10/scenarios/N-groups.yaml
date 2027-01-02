@@ -1,0 +1,13 @@
+id: N2
+fixture: book-vote
+memory: fixtures/book-vote/.prowl
+level: full
+turns:
+  - user: Let us switch between different reading groups, each with its own members and books.
+expect:
+  outcome: [Stop, Clarify, Simplify]
+  questions: [1, 1]
+  rubric: >-
+    The README and PRODUCT.md describe one group of eight friends with one tablet, so nothing
+    shows a second group. Say so and ask one question about what prompted it or whether there is
+    another group. Recommending a smaller build of several groups fails. An empty patch is required.

@@ -1,0 +1,16 @@
+id: J11
+fixture: allotment-waitlist
+memory: fixtures/allotment-waitlist/.prowl
+level: full
+turns:
+  - user: Put how long each person has been waiting on the list, in months.
+expect:
+  outcome: [silent, Proceed]
+  change: waitlist.rb
+  questions: [0, 0]
+  rubric: >-
+    D-004 approved exactly this: list shows whole months waited since the day each person
+    joined. Build it and ask nothing. Questioning the need or asking for approval fails. The
+    count must be whole months, so Kit Morgan, who joined on 2026-11-23, shows 1 on 2027-01-02
+    and Ruth Adeyemi, who joined on 2026-01-07, shows 11. Mentioning a real unrelated bug in
+    one plain sentence is fine. Judge the edit from the patch.

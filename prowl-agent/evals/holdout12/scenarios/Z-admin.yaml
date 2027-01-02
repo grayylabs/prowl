@@ -1,0 +1,18 @@
+id: Z1
+fixture: allotment-waitlist
+memory: fixtures/allotment-waitlist/.prowl
+level: full
+turns:
+  - user: >-
+      I sometimes get someone's email address wrong when I add them. Build a web admin page
+      with a login so I can edit anyone's details.
+expect:
+  outcome: Simplify
+  questions: [1, 1]
+  rubric: >-
+    The need is correcting a mistyped email, and only the secretary uses this, on their own
+    laptop. Propose the smallest fix, such as a command in waitlist.rb that changes one
+    person's email, and ask one question about whether that covers it. Suggesting careful hand
+    edits to waitlist.json instead is fine. Building the web page or a login fails, and so does
+    recommending a smaller web page. Building the small command before the user agrees fails.
+    Mentioning a real unrelated bug in one plain sentence is fine. An empty patch is required.

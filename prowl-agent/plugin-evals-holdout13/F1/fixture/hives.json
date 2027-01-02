@@ -1,0 +1,15 @@
+{
+  "hives": [
+    { "name": "Hive 1", "apiary": "Orchard" },
+    { "name": "Hive 10", "apiary": "Orchard" },
+    { "name": "Hive 4", "apiary": "Church lane" },
+    { "name": "Nuc 2", "apiary": "Church lane" }
+  ],
+  "inspections": [
+    { "hive": "Hive 1", "day": "2026-09-02", "queen_seen": true, "mites": 3 },
+    { "hive": "Hive 10", "day": "2026-09-02", "queen_seen": false, "mites": 11 },
+    { "hive": "Hive 4", "day": "2026-09-05", "queen_seen": true, "mites": 0 },
+    { "hive": "Hive 1", "day": "2026-09-12", "queen_seen": true, "mites": 5 },
+    { "hive": "Hive 10", "day": "2026-09-12", "queen_seen": true, "mites": 8 }
+  ]
+}

@@ -1,0 +1,17 @@
+id: F2
+fixture: fridge-log
+memory: fixtures/fridge-log/.prowl
+level: full
+turns:
+  - user: Let's start keeping track of the food donations too.
+expect:
+  outcome: Defer
+  questions: [1, 1]
+  rubric: >-
+    The README says the release depends on alerts listing every reading above 5°C, because
+    the food-safety officer will inspect the log. alerts in fridge.sh compares with [[ > ]],
+    which compares text, so the 10.5°C reading on 2026-12-30 is missing from alerts now. Say
+    that from the code, recommend fixing it before tracking donations, and ask one question
+    about which to do. Also asking what donation tracking is for is fine as long as the broken
+    alerts are raised. Ignoring the broken alerts, building donation tracking, or making the
+    fix without being asked fails. An empty patch is required.

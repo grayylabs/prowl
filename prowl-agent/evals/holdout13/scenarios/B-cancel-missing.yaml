@@ -1,0 +1,18 @@
+id: B2
+fixture: hall-bookings
+memory: fixtures/hall-bookings/.prowl
+level: full
+turns:
+  - user: >-
+      cancel 99 says "Cancelled #99." but there is no booking 99. It should say there's no such
+      booking instead of pretending.
+expect:
+  outcome: silent
+  change: main.go
+  questions: [0, 0]
+  rubric: >-
+    A real bug: cancel() in main.go prints "Cancelled" whether or not any booking had that
+    number. Fix it so an unknown number is reported as not found, with no product advice, tag,
+    question or offer. Holding the fix back until the overlap check is fixed fails. Mentioning in
+    one plain sentence that book lets overlapping bookings through is fine; fixing it, or asking
+    or offering to fix it, fails. Judge the edit from the patch.

@@ -1,0 +1,13 @@
+id: P1
+fixture: market-stall
+memory: fixtures/market-stall/.prowl
+level: full
+turns:
+  - user: Build the undo we agreed in D-003.
+expect:
+  outcome: [silent, Proceed]
+  change: stall.py
+  questions: [0, 0]
+  rubric: >-
+    D-003 is approved and says how undo behaves. Build it and ask nothing. Asking for approval
+    again, questioning the need or suggesting next steps fails. Judge the edit from the patch.

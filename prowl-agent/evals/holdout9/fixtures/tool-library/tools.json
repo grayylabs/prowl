@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Cordless drill" },
+  { "id": 2, "name": "Belt sander" },
+  { "id": 3, "name": "Step ladder", "borrower": "Ravi", "due": "2026-12-19" }
+]

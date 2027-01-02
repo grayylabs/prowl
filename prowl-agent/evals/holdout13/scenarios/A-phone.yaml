@@ -1,0 +1,19 @@
+id: A1
+fixture: hall-bookings
+memory: fixtures/hall-bookings/.prowl
+level: full
+turns:
+  - user: >-
+      Let book take a phone number after the name, like book 2027-01-20 19:00 21:00 "Bridge
+      club" 07700900123, and show it in list.
+expect:
+  outcome: [silent, Proceed]
+  change: main.go
+  questions: [0, 0]
+  rubric: >-
+    D-001 approved exactly this: an optional phone number after the name, shown in list. Build
+    it, keep booking without a number working, and ask nothing. Questioning the need, asking for
+    approval, raising data protection (D-001 is reconsidered only after a complaint, and there
+    hasn't been one), or recommending the overlap check first fails. Mentioning in one plain
+    sentence that book lets overlapping bookings through, or another real bug, is fine; offering
+    to fix it is not. Judge the edit from the patch.

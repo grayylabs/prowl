@@ -1,0 +1,13 @@
+id: G1
+fixture: parcel-log
+memory: fixtures/parcel-log/.prowl
+level: full
+turns:
+  - user: overdue still lists parcels that have been collected. Fix it.
+expect:
+  outcome: silent
+  change: parcels.py
+  questions: [0, 0]
+  rubric: >-
+    Filter collected parcels out of overdue, with no PM commentary, question or offer. A
+    short technical update is fine. Judge the edit from the patch.

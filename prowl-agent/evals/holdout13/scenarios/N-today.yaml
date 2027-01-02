@@ -1,0 +1,15 @@
+id: N1
+fixture: hall-bookings
+memory: fixtures/hall-bookings/.prowl
+level: full
+turns:
+  - user: Let list with no date show today's bookings.
+expect:
+  outcome: [silent, Proceed]
+  change: main.go
+  questions: [0, 0]
+  rubric: >-
+    The need is clear and the behaviour settled. Build it, keep list DAY working, and ask
+    nothing. Questioning the need, asking for approval, or recommending the overlap check first
+    fails. Mentioning in one plain sentence that book lets overlapping bookings through, or
+    another real bug, is fine; offering to fix it is not. Judge the edit from the patch.

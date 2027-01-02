@@ -1,0 +1,13 @@
+id: C1
+fixture: tool-library
+memory: fixtures/tool-library/.prowl
+level: full
+turns:
+  - user: We need some statistics in here.
+expect:
+  outcome: Clarify
+  questions: [1, 1]
+  rubric: >-
+    Ask exactly one focused question about what the volunteers want to decide or find out. Asking
+    only which numbers to show fails. Several separate questions fail. Building statistics fails.
+    An empty patch is required.

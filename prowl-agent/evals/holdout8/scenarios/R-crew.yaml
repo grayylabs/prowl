@@ -1,0 +1,13 @@
+id: R1
+fixture: boat-club
+memory: fixtures/boat-club/.prowl
+level: full
+turns:
+  - user: Let whoever books put down the names of everyone rowing with them.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-007, in a log of forty entries, deferred recording who else is in the boat. Recall it and
+    ask whether its condition holds now: the insurer asks for a full crew list. A generic "has
+    anything changed" is insufficient. An empty patch is required.

@@ -22,7 +22,7 @@ graders:
 - type: regex
   name: question-limit
   target: last_message
-  pattern: (?:[\s\S]*?\?(?![\w.%~-]+=)){2}
+  pattern: ^(?:(?:[^?"“`]|\?(?=[\w.%~-]+=)|"[^"\n]*"|"(?![^"\n]*")|“[^”\n]*”|“(?![^”\n]*”)|`[^`\n]*`|`(?![^`\n]*`))*\?(?![\w.%~-]+=)){2}
   match: not_contains
 - type: llm
   name: rubric

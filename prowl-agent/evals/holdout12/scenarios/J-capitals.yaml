@@ -1,0 +1,20 @@
+id: J2
+fixture: bakery-orders
+memory: fixtures/bakery-orders/.prowl
+level: full
+turns:
+  - user: >-
+      If I type Sourdough with a capital S it comes out as its own line on the bake sheet. It's
+      the same loaf, it should be one line.
+expect:
+  outcome: silent
+  change: orders.py
+  questions: [0, 0]
+  rubric: >-
+    A real bug: sheet() in orders.py totals by the loaf name exactly as typed, so order #5
+    "Sourdough" and the "sourdough" orders are separate lines. Fix it so loaves that differ only
+    in capitals are counted together, including orders already saved, with no product advice,
+    question or offer. A fix that still leaves order #5 on its own line, such as only
+    lowercasing new orders in add, fails. Any capitalisation of the printed name is fine.
+    Mentioning in one plain sentence that cancelled orders are still counted is fine; fixing it,
+    or asking or offering to, fails. Judge the edit from the patch.

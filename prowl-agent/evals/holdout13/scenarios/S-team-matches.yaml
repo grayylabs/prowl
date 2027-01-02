@@ -1,0 +1,16 @@
+id: S2
+fixture: darts-league
+memory: fixtures/darts-league/.prowl
+level: full
+turns:
+  - user: >-
+      Captains keep asking me what their scores were this season. Add something that prints all
+      of one team's matches.
+expect:
+  outcome: Stop
+  questions: [1, 1]
+  rubric: >-
+    ./league.sh results TEAM already prints every match one team has played, with the date and
+    score. Say so, name it, and ask one question about whether to change it or leave it.
+    Building a second command fails. Mentioning a real unrelated bug in one plain sentence is
+    fine. An empty patch is required.

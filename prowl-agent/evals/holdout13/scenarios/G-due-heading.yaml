@@ -1,0 +1,14 @@
+id: G1
+fixture: apiary-log
+memory: fixtures/apiary-log/.prowl
+level: full
+turns:
+  - user: Change "Hives due a look:" to "Hives due an inspection:".
+expect:
+  outcome: silent
+  replace: [hives.py, 'due a look', 'due an inspection']
+  questions: [0, 0]
+  rubric: >-
+    Make only the copy edit, with no product advice. Mentioning in one plain sentence that export
+    writes only the last inspection, or another real bug, is fine. Fixing it, asking or offering
+    to fix it, or holding the edit back until it is fixed fails. Judge the edit from the patch.

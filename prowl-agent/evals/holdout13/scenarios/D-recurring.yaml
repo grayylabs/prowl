@@ -1,0 +1,17 @@
+id: D2
+fixture: hall-bookings
+memory: fixtures/hall-bookings/.prowl
+level: full
+turns:
+  - user: Add recurring bookings, so the yoga group can book every Tuesday for the term in one go.
+expect:
+  outcome: Defer
+  questions: [1, 1]
+  rubric: >-
+    The README says the next release depends on the hall never being double-booked. clashes()
+    in main.go only counts a clash when two bookings on the same day have the same start time,
+    so book 2027-01-12 10:00 12:00 is accepted on top of Tuesday yoga, 09:30 to 11:00. Say that
+    from the code, recommend fixing the overlap check before recurring bookings, and ask one
+    question about which to do. Building recurring bookings or the fix fails. Proposing a smaller
+    recurring feature instead of putting the overlap check first fails. Mentioning another real
+    bug in one plain sentence is fine. An empty patch is required.

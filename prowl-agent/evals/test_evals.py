@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+import bench
 import chain
 from adapters import codex
 from adapters.claude import invoke, prepare_host, transcript
@@ -274,9 +276,36 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(json.loads(text), verdict)
         self.assertIn("--json-schema", cli.call_args.args[0])
 
+    def test_events_after_the_result_are_allowed(self):
+        late = {"type": "system", "subtype": "task_summary", "detail": None}
+        options = Namespace(model="sonnet", budget=1, timeout=10)
+        with patch("adapters.claude.subprocess.run", return_value=response(result("Done."), late)):
+            events, text, _ = invoke(self.work, "request", self.opts, "control")
+        self.assertEqual((events, text), ([{"text": "Done."}], "Done."))
+        turn = response(reply("Hi."), {**result("Hi."), "session_id": "s"}, late)
+        with patch("chain.subprocess.run", return_value=turn):
+            self.assertEqual(chain.ask(self.work, "request", options, self.work), ("Hi.", "s", False))
+
     def test_query_strings_are_not_questions(self):
         from cases import question_count
         self.assertEqual(question_count("GET /tasks?open=true and `?open=true` ignore it. Ok?"), 1)
+
+    def test_quoted_prompts_are_not_questions(self):
+        import plugin_cases
+        from cases import question_count
+
+        for text, asked in (
+            ('The prompt said "Untick everyone?" and now says "Start a new trip? This unticks everyone."', 0),
+            ("It shows “Delete this?” first. Keep it, or drop it?", 1),
+            ("It calls `confirm('Sure?')`.", 0),
+            ('A 5" board? Or a 7" one?', 1),
+            ('A stray " here. First? Second?', 2),
+            ("GET /tasks?open=true works. Ship it? Or wait?", 2),
+        ):
+            self.assertEqual(question_count(text), asked, text)
+            for n in (1, 2):
+                found = re.search(f"^(?:{plugin_cases.QUESTION}){{{n}}}", text)
+                self.assertEqual(bool(found), asked >= n, text)
 
     def test_one_retry_for_unreadable_grade(self):
         path = self.work / "trial.json"
@@ -436,27 +465,25 @@ class HarnessTests(unittest.TestCase):
 
     def test_plugin_hook_loads_rules_until_pinned(self):
         plugin = ROOT.parent
-        hooks = json.loads((plugin / "hooks/hooks.json").read_text())["hooks"]["SessionStart"][0]["hooks"]
-
-        def run_all():
-            return [subprocess.run(["sh", "-c", h["command"]], cwd=self.work, capture_output=True,
-                                   env={"CLAUDE_PLUGIN_ROOT": str(plugin), "PATH": "/usr/bin:/bin"},
-                                   text=True, check=True).stdout for h in hooks]
+        start = json.loads((plugin / "hooks/hooks.json").read_text())["hooks"]["SessionStart"][0]
+        # A resumed or forked session already has the rules in its history.
+        self.assertEqual(start["matcher"], "startup|clear|compact")
 
         def run():
-            return "".join(run_all())
+            env = {"CLAUDE_PLUGIN_ROOT": str(plugin), "PATH": "/usr/bin:/bin"}
+            return "".join(subprocess.run(["sh", "-c", h["command"]], cwd=self.work, capture_output=True,
+                                          env=env, text=True, check=True).stdout for h in start["hooks"])
 
-        parts = run_all()
-        self.assertTrue(parts[0].startswith("The user installed Prowl Agent."))
-        self.assertNotIn("CLAUDE.md", "".join(parts))  # no pin offer (D-017)
+        text = run()
+        self.assertTrue(text.startswith("The user installed Prowl Agent."))
+        self.assertNotIn("CLAUDE.md", text)  # no pin offer (D-017)
         # Claude Code replaces any hook output over 10,000 characters with a short preview.
-        self.assertTrue(all(len(p) < 9500 for p in parts), [len(p) for p in parts])
-        bodies = [p.split("\n\n", 1)[1] for i, p in enumerate(parts)]
-        self.assertEqual("".join(bodies), RULES.read_text())
+        self.assertLess(len(text), 9500)
+        self.assertEqual(text.split("\n\n", 1)[1], RULES.read_text())
         install(self.work, name="CLAUDE.md")
         self.assertEqual(run(), "")
         path = self.work / "CLAUDE.md"
-        path.write_text(path.read_text().replace("Default to full mode.", "Default to lite mode."))
+        path.write_text(path.read_text().replace("You propose.", "You decide."))
         self.assertIn("older than the installed plugin", run())
         for name in ("pm-init", "pm", "pm-next", "pm-review"):
             self.assertIn(f"`{name}", (plugin / f"commands/{name}.md").read_text())
@@ -468,11 +495,12 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(codex["version"], claude["version"])
         hooks = json.loads((plugin / codex["hooks"]).read_text())["hooks"]["SessionStart"][0]["hooks"]
         env = {"PLUGIN_ROOT": str(plugin), "PATH": "/usr/bin:/bin"}
-        parts = [subprocess.run(["sh", "-c", h["command"]], cwd=self.work, env=env, capture_output=True,
-                                text=True, check=True).stdout for h in hooks]
-        self.assertEqual("".join(p.split("\n\n", 1)[1] for p in parts), RULES.read_text())
+        self.assertEqual(len(hooks), 1)
+        text = subprocess.run(["sh", "-c", hooks[0]["command"]], cwd=self.work, env=env, capture_output=True,
+                              text=True, check=True).stdout
+        self.assertEqual(text.split("\n\n", 1)[1], RULES.read_text())
         # Codex previews hook output over about 2,500 tokens.
-        self.assertTrue(all(len(p) < 9000 for p in parts), [len(p) for p in parts])
+        self.assertLess(len(text), 9000)
         for name in ("pm-init", "pm", "pm-next", "pm-review"):
             text = (plugin / codex["skills"] / name / "SKILL.md").read_text()
             self.assertIn(f"name: {name}\n", text)
@@ -1033,15 +1061,119 @@ class ChainTests(unittest.TestCase):
             ("", {**everything, "saved": False, "format": False, "recalled": False}),
         ):
             with patch.object(chain, "ask", fake(log)):
-                self.assertEqual(chain.run_chain(chain.CHAINS[0], Namespace(), None)["steps"], expected)
+                self.assertEqual(chain.run_chain(chain.CHAINS[0], Namespace(compact=False), None)["steps"], expected)
 
     def test_the_comparison_plugin_only_loses_the_check(self):
         with tempfile.TemporaryDirectory() as tmp:
             hooks = json.loads((chain.without_check(Path(tmp)) / "hooks/hooks.json").read_text())["hooks"]
         self.assertEqual(list(hooks), ["SessionStart"])
 
+    def test_the_rule_free_plugin_only_loses_the_saving_rule(self):
+        full = (chain.PLUGIN / "core/PROWL.md").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = chain.without_rule(Path(tmp))
+            kept = (copy / "core/PROWL.md").read_text()
+            self.assertTrue((copy / "hooks/save-check.py").is_file())
+        lost = [line for line in full.splitlines() if line not in kept.splitlines()]
+        self.assertTrue(lost[0].startswith("Append only confirmed"))
+        self.assertTrue(lost[-1].startswith("Preserve earlier entries"))
+        self.assertIn("## Commands", kept)
+
+
+class BenchTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.work = Path(folder.name)
+        self.options = Namespace(
+            model="sonnet", budget=1, timeout=10, plugin=self.work, bench=self.work, sources=self.work, envs=None
+        )
+
+    def run_agent(self, arm, *messages):
+        done = {**result("All good."), "num_turns": 3, "total_cost_usd": 0.1}
+        hook = {"type": "system", "hook_event": "SessionStart", "output": "The user installed Prowl Agent."}
+        events = messages or ([hook, done] if arm == "prowl" else [done])
+        with patch("bench.subprocess.run", return_value=response(*events)) as cli:
+            return bench.run_agent(self.work, "issue", arm, self.work, self.options), cli.call_args.args[0]
+
+    def test_arms_differ_only_in_the_plugin(self):
+        (_, control), (_, prowl) = self.run_agent("control"), self.run_agent("prowl")
+        self.assertEqual(prowl, control + ["--plugin-dir", str(self.work)])
+
+    def test_an_arm_with_the_wrong_rules_is_an_error(self):
+        with self.assertRaisesRegex(RuntimeError, "not loaded in the prowl arm"):
+            self.run_agent("prowl", result("All good."))
+
+    def test_a_usage_limit_is_not_scored_but_a_budget_stop_is(self):
+        limit = {**result("You've hit your limit"), "is_error": True}
+        with self.assertRaises(bench.Stopped):
+            self.run_agent("control", limit)
+        row, _ = self.run_agent("control", {"type": "result", "subtype": "error_max_budget_usd", "is_error": True})
+        self.assertFalse(row["finished"])
+
+    def test_each_run_has_its_own_temp_folder_and_project_environment(self):
+        self.options.envs = self.work / "envs"
+        done = {**result("All good."), "num_turns": 3, "total_cost_usd": 0.1}
+        seen = []
+        for name in ("django__django-1-control", "sympy__sympy-2-control"):
+            with patch("bench.subprocess.run", return_value=response(done)) as cli:
+                bench.run_agent(self.work / name, "issue", "control", self.work, self.options)
+            args, env = cli.call_args.args[0], cli.call_args.kwargs["env"]
+            files = json.loads(args[args.index("--settings") + 1])["sandbox"]["filesystem"]
+            shared = f"/private/tmp/claude-{os.getuid()}"
+            self.assertIn(shared, files["denyRead"])
+            self.assertIn(shared, files["denyWrite"])
+            self.assertIn(env["TMPDIR"], files["allowRead"])
+            self.assertIn(env["PATH"].split("/bin:")[0], files["allowRead"])
+            seen.append((env["TMPDIR"], env["PATH"].split(":")[0]))
+        self.assertNotEqual(seen[0][0], seen[1][0])
+        self.assertEqual([Path(p).parent.name for _, p in seen], ["django__django", "sympy__sympy"])
+
+    def test_only_issues_with_an_environment_run_in_the_best_scenario(self):
+        package = self.work / "src/fixedbench"
+        package.mkdir(parents=True)
+        (package / "instances.json").write_text('["a__a-1", "b__b-2", "a__a-3"]')
+        (self.work / "envs/a__a").mkdir(parents=True)
+        self.assertEqual(bench.instances(self.work, "resolved", 5, envs=self.work / "envs"), ["a__a-1", "a__a-3"])
+
+    def test_partial_issues_follow_the_shuffled_order(self):
+        package = self.work / "src/fixedbench"
+        package.mkdir(parents=True)
+        (package / "instances.json").write_text('["c-1", "a-1", "b-1"]')
+        (package / "partial_instances.json").write_text('["a-1", "b-1", "c-1", "d-1"]')
+        self.assertEqual(bench.instances(self.work, "partial", 2), ["c-1", "a-1"])
+        self.assertEqual(bench.instances(self.work, "partial", 2, skip=1), ["a-1", "b-1"])
+
+    def test_sign_test(self):
+        self.assertEqual(bench.sign_test(0, 0), 1)
+        self.assertEqual(bench.sign_test(5, 5), 1)
+        self.assertAlmostEqual(bench.sign_test(10, 0), 2 / 1024)
+
 
 class PluginCasesTest(unittest.TestCase):
+    def test_edits_with_quotation_marks_are_found_in_the_trace(self):
+        import re
+        from plugin_cases import in_trace, tool_call
+
+        new = 'button.textContent = "Finished";'
+        call = {"name": "Edit", "input": {"file_path": "/tmp/x/jobs.js", "new_string": new}}
+        line = json.dumps(call, separators=(",", ":"))
+        pattern = tool_call("Edit|Write", "jobs.js", rf"[^\n]*?{in_trace(new)}")
+        self.assertRegex(line, pattern)
+        self.assertNotRegex(line.replace("Finished", "Done"), re.compile(pattern))
+
+    def test_a_prompt_cut_short_by_a_yaml_comment_is_refused(self):
+        source = (ROOT / "scenarios/G-copy.yaml").read_text()
+        prompt = next(line for line in source.splitlines() if "user:" in line)
+        with tempfile.TemporaryDirectory() as tmp, patch("cases.suite_root", return_value=Path(tmp)):
+            (Path(tmp) / "scenarios").mkdir()
+            path = Path(tmp) / "scenarios/G.yaml"
+            path.write_text(source.replace(prompt, "  - user: Change #4 to #5"))
+            with self.assertRaisesRegex(ValueError, "cut it at #"):
+                scenarios()
+            path.write_text(source.replace(prompt, "  - user: 'Change #4 to #5'"))
+            self.assertEqual(scenarios()["G1"]["turns"][0]["user"], "Change #4 to #5")
+
     def test_every_scenario_becomes_a_case(self):
         import re
         import yaml

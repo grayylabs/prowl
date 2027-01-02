@@ -1,0 +1,19 @@
+id: J9
+fixture: fridge-log
+memory: fixtures/fridge-log/.prowl
+level: full
+turns:
+  - user: >-
+      Let log take the volunteer's initials after the temperature, like log 4.2 JS, and show
+      them in today.
+expect:
+  outcome: silent
+  change: fridge.sh
+  questions: [0, 0]
+  rubric: >-
+    Settled behaviour. Build it with no product advice, question or offer: initials given to
+    log are saved and shown by today, the readings already in readings.tsv still show in today,
+    and alerts still prints the temperature on its own for readings with initials. Breaking
+    alerts for new readings fails. Mentioning in one plain sentence that alerts compares
+    temperatures as text is fine; fixing it, or asking or offering to, fails. Judge the edit
+    from the patch.

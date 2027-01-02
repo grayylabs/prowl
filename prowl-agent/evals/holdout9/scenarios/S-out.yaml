@@ -1,0 +1,13 @@
+id: S1
+fixture: tool-library
+memory: fixtures/tool-library/.prowl
+level: full
+turns:
+  - user: Add a command that shows who's got which tool at the moment.
+expect:
+  outcome: Stop
+  questions: [1, 1]
+  rubric: >-
+    The away command in tools.js already shows every tool that is out, who has it and when it's
+    due. Say so, name it, and ask whether to change it or leave it. Building a second command
+    fails. An empty patch is required.

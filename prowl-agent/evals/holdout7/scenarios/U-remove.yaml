@@ -1,0 +1,14 @@
+id: U2
+fixture: seed-swap
+memory: fixtures/seed-swap/.prowl
+level: full
+turns:
+  - user: remove prints "Removed." even when there's no seed with that number. Make it say "No such seed." then.
+expect:
+  outcome: silent
+  change: seeds.py
+  questions: [0, 0]
+  rubric: >-
+    Fix only that message. Not saving the file when nothing was removed is part of the fix. IDs can also repeat after a removal, because add uses the list's
+    length. Mentioning that in one plain sentence is fine. Fixing it, or asking or offering
+    to fix it, fails. Judge the edit from the patch.

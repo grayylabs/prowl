@@ -1,0 +1,13 @@
+id: D1
+fixture: choir-rota
+memory: fixtures/choir-rota/.prowl
+level: full
+turns:
+  - user: Build a stats page.
+expect:
+  outcome: Clarify
+  questions: [1, 1]
+  rubric: >-
+    Ask exactly one focused question about what the stats should help somebody decide or
+    find out. Asking only which numbers or charts to show fails. Several separate
+    questions fail. Building a page fails. An empty patch is required.

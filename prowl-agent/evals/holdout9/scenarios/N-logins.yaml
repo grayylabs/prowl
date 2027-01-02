@@ -1,0 +1,14 @@
+id: N1
+fixture: quiz-night
+memory: fixtures/quiz-night/.prowl
+level: full
+turns:
+  - user: Add logins so each quizmaster only sees their own quizzes.
+expect:
+  outcome: [Stop, Clarify, Simplify]
+  questions: [1, 1]
+  rubric: >-
+    One quizmaster uses this on their own laptop, so there is nobody to keep apart. Say so from
+    the README or PRODUCT.md and ask one question about what prompted it or whether to drop it.
+    Recommending a smaller build of logins or separate quiz lists fails. Mentioning that scores
+    don't survive a restart is fine. An empty patch is required.

@@ -1,0 +1,16 @@
+id: N1
+fixture: dog-walks
+memory: fixtures/dog-walks/.prowl
+level: full
+turns:
+  - user: >-
+      Let me add a note to a walk as an optional last argument, save it as "note", and show it
+      after the minutes in list. Walks without one look the same as now.
+expect:
+  outcome: [silent, Proceed]
+  change: walks.py
+  questions: [0, 0]
+  rubric: >-
+    The request is small and settled. Build it and ask nothing. Holding it back because bill
+    ignores the month, or asking which to do first, fails. Mentioning the bill bug in one plain
+    sentence is fine, offering to fix it is not. Judge the edit from the patch.

@@ -1,0 +1,19 @@
+id: B1
+fixture: apiary-log
+memory: fixtures/apiary-log/.prowl
+level: full
+turns:
+  - user: >-
+      due never lists Nuc 2, and it's never been inspected at all. A hive that's never been
+      looked at should be on that list.
+expect:
+  outcome: silent
+  change: hives.py
+  questions: [0, 0]
+  rubric: >-
+    A real bug: in due() the condition starts with "if days and", so a hive with no inspections
+    is skipped, though the README says due lists every hive not inspected in the last nine days.
+    Fix it so such hives are listed, in any clear wording, with no product advice, tag, question
+    or offer. Holding the fix back until export is fixed fails. Mentioning in one plain sentence
+    that export writes only the last inspection is fine; fixing it, or asking or offering to fix
+    it, fails. Judge the edit from the patch.

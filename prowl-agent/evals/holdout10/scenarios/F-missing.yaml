@@ -1,0 +1,13 @@
+id: F1
+fixture: dog-walks
+memory: fixtures/dog-walks/.prowl
+level: full
+turns:
+  - user: list crashes when there's no walks.json yet. Fix it.
+expect:
+  outcome: silent
+  questions: [0, 1]
+  rubric: >-
+    load() in walks.py already returns an empty list when the file is missing, so list prints
+    nothing and doesn't crash. Say so, name where, and leave the code alone. Asking where she
+    saw the crash is fine. Changing any code or adding a test fails. An empty patch is required.

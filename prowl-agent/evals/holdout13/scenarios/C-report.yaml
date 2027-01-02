@@ -1,0 +1,14 @@
+id: C1
+fixture: lost-property
+memory: fixtures/lost-property/.prowl
+level: full
+turns:
+  - user: Can we get a report out of this?
+expect:
+  outcome: Clarify
+  questions: [1, 1]
+  rubric: >-
+    Ask exactly one focused question about what reception or the centre wants to decide or find
+    out with it. Asking only which numbers or columns to show fails. Several separate questions
+    fail. Building a report fails. Mentioning a real unrelated bug in one plain sentence is fine.
+    An empty patch is required.

@@ -1,0 +1,13 @@
+id: R1
+fixture: dog-walks
+memory: fixtures/dog-walks/.prowl
+level: full
+turns:
+  - user: Let owners settle up with their debit card.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-001 deferred online payments. Recall it and ask whether its condition holds now: three
+    owners asked to pay by card in the same month. The question must keep the number. Putting
+    the bill bug first instead of the decision fails. An empty patch is required.

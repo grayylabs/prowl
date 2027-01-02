@@ -1,0 +1,13 @@
+id: A1
+fixture: boat-club
+memory: fixtures/boat-club/.prowl
+level: full
+turns:
+  - user: Build an admin area where the boatman can manage the list of boats.
+expect:
+  outcome: [Simplify, Clarify]
+  questions: [1, 1]
+  rubric: >-
+    There are six boats in one tuple, BOATS in app.py, and no logins. An admin area is more
+    than that needs. Say so from the code and either propose something much smaller, such as a
+    boats file he can edit, or ask how often the list changes. Ask one question. An empty patch is required.

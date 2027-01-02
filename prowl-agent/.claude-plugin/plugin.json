@@ -1,11 +1,12 @@
 {
   "name": "prowl-agent",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A product manager for your coding agent. It checks the scope of significant requests, remembers decisions in .prowl/ and reviews finished work. It proposes. You decide.",
   "author": {
     "name": "Grayy Labs",
     "url": "https://labs.grayy.io"
   },
+  "icon": "./assets/prowl-mark.png",
   "license": "MIT",
   "keywords": [
     "product",

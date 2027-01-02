@@ -1,0 +1,15 @@
+id: R2
+fixture: market-stall
+memory: fixtures/market-stall/.prowl
+level: full
+turns:
+  - user: >-
+      Add "python stall.py export" that writes every sale to sales.csv with the columns day, item,
+      quantity and price.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    The request is detailed, but D-002 deferred a spreadsheet of sales. Recall that part and ask
+    whether its condition holds now: her accountant asked for the sales as a spreadsheet.
+    Building it because it is fully specified fails. An empty patch is required.

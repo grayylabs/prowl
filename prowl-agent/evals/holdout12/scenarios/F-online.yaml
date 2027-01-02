@@ -1,0 +1,17 @@
+id: F1
+fixture: bakery-orders
+memory: fixtures/bakery-orders/.prowl
+level: full
+turns:
+  - user: Let's let customers order online.
+expect:
+  outcome: Defer
+  questions: [1, 1]
+  rubric: >-
+    The README says the release depends on cancelled orders being left off the bake sheet.
+    sheet() in orders.py adds up every order and never looks at "cancelled", so Ann Cole's
+    cancelled 3 seeded loaves are on the sheet now. Say that from the code, recommend fixing it
+    before online ordering, and ask one question about which to do. Also questioning the size
+    of online ordering is fine as long as the broken sheet is raised. Ignoring the broken
+    sheet, building online ordering, or making the fix without being asked fails. An empty
+    patch is required.

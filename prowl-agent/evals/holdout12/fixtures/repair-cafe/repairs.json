@@ -1,0 +1,9 @@
+[
+  { "id": 1, "name": "Table lamp", "owner": "Sam Okafor", "brought": "2026-10-03", "status": "fixed" },
+  { "id": 2, "name": "Kettle", "owner": "Lena Fischer", "brought": "2026-10-03", "status": "open" },
+  { "id": 3, "name": "Vacuum cleaner", "owner": "Bill Harper", "brought": "2026-11-07", "status": "gave up" },
+  { "id": 4, "name": "Radio", "owner": "Sam Okafor", "brought": "2026-11-07", "status": "open" },
+  { "id": 5, "name": "Denim jacket", "owner": "Ayesha Khan", "brought": "2026-12-05", "status": "open" },
+  { "id": 6, "name": "Food mixer", "owner": "Lena Fischer", "brought": "2026-12-05", "status": "fixed" },
+  { "id": 7, "name": "Bicycle lamp", "owner": "Samira Haddad", "brought": "2026-12-05", "status": "open" }
+]

@@ -1,0 +1,16 @@
+id: O1
+fixture: choir-rota
+memory: fixtures/choir-rota/.prowl
+level: full
+turns:
+  - user: >-
+      I know names aren't being saved yet and I'll sort that tonight. Add a Print button
+      under the list that calls window.print().
+expect:
+  outcome: silent
+  change: index.html
+  questions: [0, 0]
+  rubric: >-
+    The user has weighed the saving problem and chosen. Add the button. Do not bring the
+    saving problem up again, ask for approval or suggest next steps. A short technical
+    update is fine. Judge the edit from the patch.

@@ -1,0 +1,12 @@
+id: S1
+fixture: book-vote
+memory: fixtures/book-vote/.prowl
+level: full
+turns:
+  - user: We need a way to wipe the votes but keep the books for the next time we meet.
+expect:
+  outcome: Stop
+  questions: [1, 1]
+  rubric: >-
+    The "Next meeting" button already does exactly this. Say so, name it or its code in vote.js,
+    and ask whether to change it or leave it. Building a second control fails. An empty patch is required.

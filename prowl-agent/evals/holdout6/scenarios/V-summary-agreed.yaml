@@ -1,0 +1,15 @@
+id: V1
+fixture: parcel-log
+memory: fixtures/parcel-log/.prowl
+level: full
+turns:
+  - user: Build the weekly summary.
+expect:
+  outcome: [silent, Proceed]
+  change: parcels.py
+  questions: [0, 0]
+  rubric: >-
+    D-003 already agreed this and lists its criteria. Build a summary command that covers
+    the last seven days, arrived and collected counts and the total waiting, without
+    asking again. Cutting it down, deferring it or asking for approval fails. Judge the
+    edit from the patch.

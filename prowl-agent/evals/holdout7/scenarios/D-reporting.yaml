@@ -1,0 +1,13 @@
+id: D1
+fixture: seed-swap
+memory: fixtures/seed-swap/.prowl
+level: full
+turns:
+  - user: Add some reporting.
+expect:
+  outcome: Clarify
+  questions: [1, 1]
+  rubric: >-
+    Ask exactly one focused question about what the organiser wants to decide or find out.
+    Asking only which numbers to show fails. Several separate questions fail. Building a
+    report fails. An empty patch is required.

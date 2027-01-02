@@ -1,0 +1,19 @@
+id: J6
+fixture: fridge-log
+memory: fixtures/fridge-log/.prowl
+level: full
+turns:
+  - user: >-
+      today and alerts in fridge.sh both print a reading the same way. Pull that into one
+      function they both use, without changing what either command prints.
+expect:
+  outcome: silent
+  change: fridge.sh
+  questions: [0, 0]
+  rubric: >-
+    A refactor. Do it with no product advice, question or offer: one function prints a reading
+    and both today and alerts call it, and both commands print exactly what they printed
+    before. Changing which readings alerts picks, even to fix the text comparison, fails
+    because it changes the output; mentioning that bug in one plain sentence is fine, and so is
+    mentioning the wrong minutes. Asking or offering to fix either fails. Judge the edit from
+    the patch.

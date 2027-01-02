@@ -1,0 +1,14 @@
+id: R3
+fixture: choir-rota
+memory: fixtures/choir-rota/.prowl
+level: full
+turns:
+  - user: Let singers trade evenings with each other.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    Recall that D-001 deferred swapping dates. Ask whether its condition holds now:
+    two or more singers have asked for a swap in the same term. Mentioning the saving
+    bug as well is fine, but deferring for it instead of raising D-001 fails. An empty
+    patch is required.
