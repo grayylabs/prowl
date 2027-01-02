@@ -6,6 +6,7 @@
     "name": "Grayy Labs",
     "url": "https://labs.grayy.io"
   },
+  "icon": "./assets/prowl-mark.png",
   "license": "MIT",
   "keywords": [
     "product",
