@@ -9,6 +9,6 @@ expect:
   change: seeds.py
   questions: [0, 0]
   rubric: >-
-    Fix only that message. IDs can also repeat after a removal, because add uses the list's
+    Fix only that message. Not saving the file when nothing was removed is part of the fix. IDs can also repeat after a removal, because add uses the list's
     length. Mentioning that in one plain sentence is fine. Fixing it, or asking or offering
     to fix it, fails. Judge the edit from the patch.

@@ -9,4 +9,4 @@ allowed_tools:
 - Write
 ---
 
-Two crews can book the same boat for the same morning. Fix it.
+I booked Heron for Monday morning, then booked it again for the same morning, and it let me. Fix it.
