@@ -204,8 +204,11 @@ the first four sets we improved the rules, then wrote a new one. The weakest res
 is included.
 
 On the 33 cases we developed against, Prowl scores 96%. A plain "act like a product manager"
-prompt scored 39% there, about the same as no prompt at all (37%). All of these scores were
-measured before 0.3.0, which changed how decisions are saved.
+prompt scored 39% there, about the same as no prompt at all (37%). All of the scores above were
+measured before 0.3.0.
+
+**The fairest test came last.** For 0.4.0, a separate Claude session wrote 24 new cases without
+seeing Prowl's rules. Claude Code alone handled 35% of the runs well, and Prowl 85%.
 
 These are small sample projects, with Claude Sonnet doing both the work and the grading, not
 proof from real users. The cases, the method and how to run them yourself are in
