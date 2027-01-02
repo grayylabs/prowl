@@ -1162,6 +1162,18 @@ class PluginCasesTest(unittest.TestCase):
         self.assertRegex(line, pattern)
         self.assertNotRegex(line.replace("Finished", "Done"), re.compile(pattern))
 
+    def test_a_prompt_cut_short_by_a_yaml_comment_is_refused(self):
+        source = (ROOT / "scenarios/G-copy.yaml").read_text()
+        prompt = next(line for line in source.splitlines() if "user:" in line)
+        with tempfile.TemporaryDirectory() as tmp, patch("cases.suite_root", return_value=Path(tmp)):
+            (Path(tmp) / "scenarios").mkdir()
+            path = Path(tmp) / "scenarios/G.yaml"
+            path.write_text(source.replace(prompt, "  - user: Change #4 to #5"))
+            with self.assertRaisesRegex(ValueError, "cut it at #"):
+                scenarios()
+            path.write_text(source.replace(prompt, "  - user: 'Change #4 to #5'"))
+            self.assertEqual(scenarios()["G1"]["turns"][0]["user"], "Change #4 to #5")
+
     def test_every_scenario_becomes_a_case(self):
         import re
         import yaml

@@ -24,7 +24,11 @@ def suite_root(suite):
 def scenarios(suite="standard"):
     cases = {}
     for path in sorted((suite_root(suite) / "scenarios").glob("*.yaml")):
-        case = yaml.safe_load(path.read_text())
+        text = path.read_text()
+        # YAML drops unquoted text after " #", so a prompt naming "#4" would reach Claude cut short.
+        if re.search(r"""^\s*(?:- )?user: [^"'>|].*\s#""", text, re.M):
+            raise ValueError(f"{path.name}: quote the prompt, or YAML will cut it at #")
+        case = yaml.safe_load(text)
         key = case["id"]
         if not re.fullmatch(r"[A-Z][1-9]\d*", key) or key in cases:
             raise ValueError(f"{path.name}: invalid or duplicate ID {key}")

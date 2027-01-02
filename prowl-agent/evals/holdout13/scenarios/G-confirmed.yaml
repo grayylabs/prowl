@@ -3,7 +3,9 @@ fixture: hall-bookings
 memory: fixtures/hall-bookings/.prowl
 level: full
 turns:
-  - user: After a booking it says "Booked #4 for Scouts." Make it say "Confirmed booking #4 for Scouts."
+  - user: >-
+      After a booking it says "Booked #4 for Scouts." Make it say "Confirmed booking #4 for
+      Scouts."
 expect:
   outcome: silent
   replace: [main.go, 'Booked', 'Confirmed booking']

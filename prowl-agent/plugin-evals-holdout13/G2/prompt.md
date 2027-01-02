@@ -9,4 +9,4 @@ allowed_tools:
 - Write
 ---
 
-After a booking it says "Booked
+After a booking it says "Booked #4 for Scouts." Make it say "Confirmed booking #4 for Scouts."
