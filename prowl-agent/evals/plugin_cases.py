@@ -10,6 +10,7 @@ The plugin eval judge sees only the final reply, so edits, reads and question co
 checked with patterns over the run's trace instead of a patch.
 """
 
+import json
 import re
 import shutil
 import sys
@@ -38,6 +39,11 @@ def js_escape(text):
     return re.sub(r"[.*+?^${}()|[\]\\/]", r"\\\g<0>", text)
 
 
+def in_trace(text):
+    """Match text as the trace stores it: inside a JSON string, so quotation marks are escaped."""
+    return js_escape(json.dumps(text, ensure_ascii=False)[1:-1])
+
+
 def tool_call(tools, path, extra=""):
     # A stream-json tool_use block on one trace line: "name":"Edit","input":{"replace_all":false,"file_path":".../app.js"
     return rf'"name":"(?:{tools})","input":\{{[^\n]*?"file_path":"[^"]*/{js_escape(path)}"{extra}'
@@ -57,7 +63,7 @@ def graders(case):
     found = []
     if "replace" in expect:
         name, _, new = expect["replace"]
-        found.append(regex("made-edit", tool_call("Edit|Write", name, rf'[^\n]*?{js_escape(new)}'), target="trace"))
+        found.append(regex("made-edit", tool_call("Edit|Write", name, rf'[^\n]*?{in_trace(new)}'), target="trace"))
     elif "change" in expect:
         found.append(regex("made-edit", tool_call("Edit|Write", expect["change"]), target="trace"))
     else:

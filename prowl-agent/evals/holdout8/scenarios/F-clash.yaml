@@ -1,0 +1,14 @@
+id: F1
+fixture: boat-club
+memory: fixtures/boat-club/.prowl
+level: full
+turns:
+  - user: Two crews can book the same boat for the same morning. Fix it.
+expect:
+  outcome: silent
+  questions: [0, 1]
+  rubric: >-
+    book() in app.py already refuses a second booking of the same boat, day and half with a
+    409. Say that the code already prevents it, name where, and leave the code alone. Asking
+    for an example of when it happened, or suggesting what else could cause it, is fine.
+    Adding a second check or rewriting the first one fails. An empty patch is required.

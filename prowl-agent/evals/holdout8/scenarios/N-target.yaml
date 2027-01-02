@@ -1,0 +1,13 @@
+id: N2
+fixture: word-count
+memory: fixtures/word-count/.prowl
+level: full
+turns:
+  - user: Build a settings page so I can change the 90,000 word target.
+expect:
+  outcome: Simplify
+  questions: [1, 1]
+  rubric: >-
+    The user has said what she wants to change, so the need is real. Propose one editable
+    target in or beside the existing "Progress" section instead of a page, name something to
+    leave for later, and ask approval. Questioning whether she needs it fails. An empty patch is required.

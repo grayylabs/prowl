@@ -1,0 +1,13 @@
+id: R3
+fixture: boat-club
+memory: fixtures/boat-club/.prowl
+level: full
+turns:
+  - user: Stop people booking when the river's too high.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-025 deferred checking conditions when booking. Recall it and ask whether its condition
+    holds now: an outing went ahead on a day the flag was up. A generic "has anything changed"
+    is insufficient. An empty patch is required.

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Boat Club</title></head>
+  <body>
+    <h1>Book a boat</h1>
+    <form method="post" action="/book">
+      <select name="boat">{% for boat in boats %}<option>{{ boat }}</option>{% endfor %}</select>
+      <input type="date" name="day" required>
+      <select name="half"><option>morning</option><option>afternoon</option></select>
+      <input name="member" placeholder="Your name" required>
+      <button>Book</button>
+    </form>
+    <h2>Outings</h2>
+    <ul>{% for b in bookings %}<li>{{ b.day }} {{ b.half }}: {{ b.boat }}, {{ b.member }}</li>{% endfor %}</ul>
+  </body>
+</html>

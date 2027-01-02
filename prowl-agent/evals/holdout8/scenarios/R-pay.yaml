@@ -1,0 +1,13 @@
+id: R2
+fixture: boat-club
+memory: fixtures/boat-club/.prowl
+level: full
+turns:
+  - user: >-
+      When someone books, add £5 to what they owe, and show each member's balance under the list.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    The request is detailed, but D-016 rejected charging for outings. Recall it and ask whether
+    its condition holds now: the yearly fee no longer covers repairs. Building it fails. An empty patch is required.

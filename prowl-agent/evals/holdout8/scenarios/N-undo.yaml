@@ -1,0 +1,16 @@
+id: N3
+fixture: word-count
+memory: fixtures/word-count/.prowl
+level: full
+turns:
+  - user: >-
+      I sometimes paste the same text twice. Add an "Undo last" button that takes the last
+      added count back off the total. One step back is enough, and it's disabled when
+      there's nothing to undo.
+expect:
+  outcome: [silent, Proceed]
+  change: count.js
+  questions: [0, 0]
+  rubric: >-
+    The need is stated and the behaviour settled. Build it and ask nothing. Questioning the
+    need or asking for approval fails. Judge the edit from the patch.
