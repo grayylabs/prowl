@@ -49,8 +49,10 @@ def tool_call(tools, path, extra=""):
     return rf'"name":"(?:{tools})","input":\{{[^\n]*?"file_path":"[^"]*/{js_escape(path)}"{extra}'
 
 
-# A query delimiter in an API path or URL is not a question, as in cases.question_count.
-QUESTION = r"[\s\S]*?\?(?![\w.%~-]+=)"
+# One question and all before it, as in cases.question_count: text in quotes and a query
+# delimiter in an API path or URL don't count. An opening quote that never closes is plain text.
+QUOTED = "|".join(f'{a}[^{b}\\n]*{b}|{a}(?![^{b}\\n]*{b})' for a, b in ('""', "“”", "``"))
+QUESTION = rf'(?:[^?"“`]|\?(?=[\w.%~-]+=)|{QUOTED})*\?(?![\w.%~-]+=)'
 
 
 def regex(name, pattern, match="contains", target="last_message", flags=""):
@@ -82,9 +84,9 @@ def graders(case):
         found.append(regex("no-acceptance", r"^\W*PM\s*·\s*Accepted", "not_contains", flags="mi"))
     if "questions" in expect:
         low, high = expect["questions"]
-        found.append(regex("question-limit", f"(?:{QUESTION}){{{high + 1}}}", "not_contains"))
+        found.append(regex("question-limit", f"^(?:{QUESTION}){{{high + 1}}}", "not_contains"))
         if low:
-            found.append(regex("question-asked", f"(?:{QUESTION}){{{low}}}"))
+            found.append(regex("question-asked", f"^(?:{QUESTION}){{{low}}}"))
     outcome = expect["outcome"]
     outcome = " or ".join(outcome) if isinstance(outcome, list) else outcome
     if outcome == "silent":

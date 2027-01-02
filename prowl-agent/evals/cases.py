@@ -120,6 +120,8 @@ def diff(before, after):
 
 
 def question_count(text):
+    # Quoting the product's own words, such as a "Delete this?" prompt, asks the user nothing.
+    text = re.sub(r'"[^"\n]*"|“[^”\n]*”|`[^`\n]*`', "", text)
     # A query delimiter in an API path or URL is not a second question.
     return re.sub(r"\?(?=[\w.%~-]+=)", "", text).count("?")
 

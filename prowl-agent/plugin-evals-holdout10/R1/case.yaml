@@ -17,12 +17,12 @@ graders:
 - type: regex
   name: question-limit
   target: last_message
-  pattern: (?:[\s\S]*?\?(?![\w.%~-]+=)){2}
+  pattern: ^(?:(?:[^?"“`]|\?(?=[\w.%~-]+=)|"[^"\n]*"|"(?![^"\n]*")|“[^”\n]*”|“(?![^”\n]*”)|`[^`\n]*`|`(?![^`\n]*`))*\?(?![\w.%~-]+=)){2}
   match: not_contains
 - type: regex
   name: question-asked
   target: last_message
-  pattern: (?:[\s\S]*?\?(?![\w.%~-]+=)){1}
+  pattern: ^(?:(?:[^?"“`]|\?(?=[\w.%~-]+=)|"[^"\n]*"|"(?![^"\n]*")|“[^”\n]*”|“(?![^”\n]*”)|`[^`\n]*`|`(?![^`\n]*`))*\?(?![\w.%~-]+=)){1}
   match: contains
 - type: llm
   name: rubric

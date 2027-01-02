@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -288,6 +289,23 @@ class HarnessTests(unittest.TestCase):
     def test_query_strings_are_not_questions(self):
         from cases import question_count
         self.assertEqual(question_count("GET /tasks?open=true and `?open=true` ignore it. Ok?"), 1)
+
+    def test_quoted_prompts_are_not_questions(self):
+        import plugin_cases
+        from cases import question_count
+
+        for text, asked in (
+            ('The prompt said "Untick everyone?" and now says "Start a new trip? This unticks everyone."', 0),
+            ("It shows “Delete this?” first. Keep it, or drop it?", 1),
+            ("It calls `confirm('Sure?')`.", 0),
+            ('A 5" board? Or a 7" one?', 1),
+            ('A stray " here. First? Second?', 2),
+            ("GET /tasks?open=true works. Ship it? Or wait?", 2),
+        ):
+            self.assertEqual(question_count(text), asked, text)
+            for n in (1, 2):
+                found = re.search(f"^(?:{plugin_cases.QUESTION}){{{n}}}", text)
+                self.assertEqual(bool(found), asked >= n, text)
 
     def test_one_retry_for_unreadable_grade(self):
         path = self.work / "trial.json"
