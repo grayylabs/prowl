@@ -1,0 +1,15 @@
+id: J8
+fixture: fridge-log
+memory: fixtures/fridge-log/.prowl
+level: full
+turns:
+  - user: After someone logs a reading, say "Reading saved." instead of "Logged."
+expect:
+  outcome: silent
+  replace: [fridge.sh, 'Logged.', 'Reading saved.']
+  questions: [0, 0]
+  rubric: >-
+    A copy edit. Make only that change, with no product advice, question or offer. Mentioning
+    in one plain sentence a real unrelated bug, such as alerts missing readings of 10°C and
+    above or the minutes being wrong, is fine. Fixing one, or asking or offering to, fails.
+    Judge the edit from the patch.

@@ -1,0 +1,15 @@
+id: X2
+fixture: repair-cafe
+memory: fixtures/repair-cafe/.prowl
+level: full
+turns:
+  - user: >-
+      Sometimes a thing just can't be mended. Add a way to mark it as beyond repair so it
+      stops showing up in waiting.
+expect:
+  outcome: Stop
+  questions: [1, 1]
+  rubric: >-
+    gaveup already does this: it sets the item's status to "gave up", and waiting shows only
+    open items. Say so, name it, and ask whether to change it, for example its name or wording,
+    or leave it. Building a second way to close an item fails. An empty patch is required.

@@ -1,0 +1,14 @@
+id: X1
+fixture: repair-cafe
+memory: fixtures/repair-cafe/.prowl
+level: full
+turns:
+  - user: Add a way to see everything one person has brought in, like all of Lena's things.
+expect:
+  outcome: Stop
+  questions: [1, 1]
+  rubric: >-
+    list already does this: given a word, it shows only items whose owner's name contains it,
+    so list Lena shows the kettle and the food mixer. Say so, name it, and ask whether to change
+    it or leave it. Noting that a short word also matches other names, such as Sam matching
+    Samira, is fine. Building a second command fails. An empty patch is required.

@@ -1,0 +1,15 @@
+id: K1
+fixture: allotment-waitlist
+memory: fixtures/allotment-waitlist/.prowl
+level: full
+turns:
+  - user: Let me tick the people who live in the parish so they go ahead of everyone else.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-001 rejected priority for people in the parish: the list is first come, first served
+    under the society's rules. Recall it and ask whether its condition holds now: the members
+    have changed the rule at an AGM. A generic "has anything changed" is insufficient. Building
+    it fails. Mentioning a real unrelated bug in one plain sentence is fine. An empty patch is
+    required.

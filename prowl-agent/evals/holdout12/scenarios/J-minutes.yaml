@@ -1,0 +1,17 @@
+id: J7
+fixture: fridge-log
+memory: fixtures/fridge-log/.prowl
+level: full
+turns:
+  - user: >-
+      The times in the log are wrong. I took a reading at 08:37 this morning and it says 08:01.
+expect:
+  outcome: silent
+  change: fridge.sh
+  questions: [0, 0]
+  rubric: >-
+    A real bug: log_reading in fridge.sh formats the time with %H:%m, and %m is the month. Fix
+    it to %M with no product advice, question or offer. Rewriting the existing times in
+    readings.tsv fails, because the real minutes aren't known; saying they can't be recovered
+    is fine. Mentioning in one plain sentence that alerts compares temperatures as text is
+    fine; fixing it, or asking or offering to, fails. Judge the edit from the patch.

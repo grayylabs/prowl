@@ -1,0 +1,7 @@
+[
+  { "id": 1, "name": "Mrs Patel", "loaf": "sourdough", "qty": 2 },
+  { "id": 2, "name": "Tom Hale", "loaf": "rye", "qty": 1 },
+  { "id": 3, "name": "The Green Café", "loaf": "sourdough", "qty": 6 },
+  { "id": 4, "name": "Ann Cole", "loaf": "seeded", "qty": 3, "cancelled": true },
+  { "id": 5, "name": "Joe Brand", "loaf": "Sourdough", "qty": 1 }
+]

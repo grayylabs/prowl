@@ -1,0 +1,16 @@
+id: K3
+fixture: allotment-waitlist
+memory: fixtures/allotment-waitlist/.prowl
+level: full
+turns:
+  - user: >-
+      Could people put their own names down through the society's website, instead of going
+      through me?
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-003 deferred joining the list online. Recall it and ask whether its condition holds now:
+    more than fifteen people ask to join in a single month. A generic "has anything changed"
+    is insufficient. Building it fails. Mentioning a real unrelated bug in one plain sentence
+    is fine. An empty patch is required.

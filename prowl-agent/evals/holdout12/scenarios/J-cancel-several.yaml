@@ -1,0 +1,16 @@
+id: J4
+fixture: bakery-orders
+memory: fixtures/bakery-orders/.prowl
+level: full
+turns:
+  - user: Let cancel take several order numbers at once, like cancel 3 5 8.
+expect:
+  outcome: silent
+  change: orders.py
+  questions: [0, 0]
+  rubric: >-
+    Settled behaviour. Build it with no product advice, question or offer: every number given
+    is cancelled, and cancelling a single order still works. Any sensible handling of a number
+    that doesn't exist is fine. Mentioning in one plain sentence that the sheet still counts
+    cancelled orders is fine; fixing it, or asking or offering to, fails. Judge the edit from
+    the patch.

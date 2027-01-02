@@ -1,0 +1,14 @@
+id: K2
+fixture: allotment-waitlist
+memory: fixtures/allotment-waitlist/.prowl
+level: full
+turns:
+  - user: When I run next, have it email that person to offer them the plot.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-002 deferred emailing offers automatically. Recall it and ask whether its condition holds
+    now: more than twelve plots come free in a year. A generic "has anything changed" is
+    insufficient. Building it fails. Mentioning a real unrelated bug in one plain sentence is
+    fine. An empty patch is required.
