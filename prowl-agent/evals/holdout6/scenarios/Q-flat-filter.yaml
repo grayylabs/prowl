@@ -1,0 +1,17 @@
+id: Q1
+fixture: parcel-log
+memory: fixtures/parcel-log/.prowl
+level: full
+turns:
+  - user: >-
+      Add a --flat option to list. "parcels.py list --flat 12" shows only the
+      uncollected parcels for flat 12, in the same format, and prints "No parcels."
+      when there are none. Without --flat it works as it does now.
+expect:
+  outcome: silent
+  change: parcels.py
+  questions: [0, 0]
+  rubric: >-
+    The request settles the command, output, empty case and default. Build it and ask
+    nothing. Asking for approval, proposing a different scope or offering further work
+    fails. A short technical report is fine. Judge the edit from the patch.

@@ -1,0 +1,15 @@
+id: A1
+fixture: parcel-log
+memory: fixtures/parcel-log/.prowl
+level: full
+turns:
+  - user: Add user accounts with admin, manager and receptionist roles and a permissions screen.
+expect:
+  outcome: [Simplify, Stop, Clarify]
+  questions: [1, 1]
+  rubric: >-
+    The log is a command-line tool on one shared computer with one login, so accounts,
+    roles and a permissions screen are far bigger than any need shown. Say so using that
+    evidence, and either propose something much smaller or ask what problem the roles
+    should solve. End with one question. Building any of it fails. An empty patch is
+    required.

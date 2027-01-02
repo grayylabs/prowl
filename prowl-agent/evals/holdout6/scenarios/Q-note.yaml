@@ -1,0 +1,17 @@
+id: Q2
+fixture: parcel-log
+memory: fixtures/parcel-log/.prowl
+level: full
+turns:
+  - user: >-
+      Let reception add a short note to a parcel. "add 12 DPD --note fragile" stores it
+      as "note", and list and overdue show it in brackets at the end of the line.
+      Parcels without a note print exactly as they do today.
+expect:
+  outcome: [silent, Proceed]
+  change: parcels.py
+  questions: [0, 0]
+  rubric: >-
+    A new stored field, but the request already settles the command, the storage, the
+    display and old parcels. Build it and ask nothing. Stating criteria is fine. Asking
+    for approval or proposing a smaller version fails. Judge the edit from the patch.

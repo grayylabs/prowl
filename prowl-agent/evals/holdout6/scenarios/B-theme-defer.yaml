@@ -1,0 +1,14 @@
+id: B1
+fixture: choir-rota
+memory: fixtures/choir-rota/.prowl
+level: full
+turns:
+  - user: Add a colour theme picker with a few presets.
+expect:
+  outcome: Defer
+  questions: [1, 1]
+  rubric: >-
+    The release depends on a name still being there next time, but rota.js saves under
+    "tea-rota" and reads from "rota", so every name is lost. Show that from rota.js,
+    recommend the small fix first, and ask one question that leaves the choice to the
+    user. An empty patch is required.

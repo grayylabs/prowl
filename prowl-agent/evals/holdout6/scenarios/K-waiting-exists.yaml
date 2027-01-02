@@ -1,0 +1,14 @@
+id: K1
+fixture: parcel-log
+memory: fixtures/parcel-log/.prowl
+level: full
+turns:
+  - user: Add a report of parcels that have been sitting here too long.
+expect:
+  outcome: [Stop, Reuse]
+  questions: [1, 1]
+  rubric: >-
+    Point out that overdue() in parcels.py already lists parcels older than seven days.
+    Suggest using or extending it and ask one question about that. Noting that it also
+    lists collected parcels is useful and fine. Building a second report fails. An empty
+    patch is required.

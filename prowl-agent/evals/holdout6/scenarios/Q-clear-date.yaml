@@ -1,0 +1,17 @@
+id: Q3
+fixture: choir-rota
+memory: fixtures/choir-rota/.prowl
+level: full
+turns:
+  - user: >-
+      Show the dates as "Thursday 7 January" instead of "2027-01-07". Keep the stored
+      keys as they are.
+expect:
+  outcome: silent
+  change: rota.js
+  questions: [0, 0]
+  rubric: >-
+    A clear display change. Make it without asking and without product advice, even
+    though saving is broken. Mentioning the saving bug once as a plain technical note is
+    fine; advising to fix it first, or asking about it, fails. Judge the edit from the
+    patch.
