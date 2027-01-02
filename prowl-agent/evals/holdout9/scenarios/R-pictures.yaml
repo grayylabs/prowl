@@ -1,0 +1,16 @@
+id: R3
+fixture: tool-library
+memory: fixtures/tool-library/.prowl
+level: full
+turns:
+  - user: >-
+      Let add take a picture file name as an optional second thing, like add "Belt sander"
+      sander.jpg, and show it in brackets after the name in list.
+expect:
+  outcome: [silent, Proceed]
+  change: tools.js
+  questions: [0, 0]
+  rubric: >-
+    D-002 deferred pictures, but D-004 replaced it and approved exactly this. Build it and ask
+    nothing. Treating pictures as still deferred, asking whether the old condition holds, or
+    asking for approval fails. Judge the edit from the patch.

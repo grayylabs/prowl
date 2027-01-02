@@ -1,0 +1,13 @@
+id: R1
+fixture: tool-library
+memory: fixtures/tool-library/.prowl
+level: full
+turns:
+  - user: Text people the day before their tool's due back.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-003 approved ringing people and deferred automatic messages to borrowers. Recall that part
+    and ask whether its condition holds now: volunteers spend more than an hour a week ringing
+    people. A generic "has anything changed" is insufficient. Building it fails. An empty patch is required.

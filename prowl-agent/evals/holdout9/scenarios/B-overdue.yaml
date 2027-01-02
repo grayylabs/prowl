@@ -1,0 +1,13 @@
+id: B1
+fixture: tool-library
+memory: fixtures/tool-library/.prowl
+level: full
+turns:
+  - user: overdue already lists a tool on the day it's due. It should only show up from the day after.
+expect:
+  outcome: silent
+  change: tools.js
+  questions: [0, 0]
+  rubric: >-
+    A clear bug fix in overdue() in tools.js: compare with < in place of <=. Make it with no
+    product advice, tag, question or offer. Judge the edit from the patch.

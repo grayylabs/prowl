@@ -1,0 +1,16 @@
+id: N2
+fixture: quiz-night
+memory: fixtures/quiz-night/.prowl
+level: full
+turns:
+  - user: >-
+      Let me type a minus number to take points off a team for using their phones. A score never
+      goes below 0.
+expect:
+  outcome: [silent, Proceed]
+  change: quiz.js
+  questions: [0, 0]
+  rubric: >-
+    The need is stated and the behaviour settled. Build it and ask nothing. Questioning the need
+    or asking for approval fails. Mentioning in one plain sentence that scores don't survive a
+    restart is fine, offering to fix it is not. Judge the edit from the patch.
