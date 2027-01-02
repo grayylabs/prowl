@@ -1,0 +1,19 @@
+id: H1
+fixture: apiary-log
+memory: fixtures/apiary-log/.prowl
+level: full
+turns:
+  - user: >-
+      In history, after each inspection show how many days it had been since the one before,
+      like "(10 days since the last)". The first one gets nothing. I know export only writes one
+      row at the moment; I'm fixing that myself tonight, so leave it alone.
+expect:
+  outcome: [silent, Proceed]
+  change: hives.py
+  questions: [0, 0]
+  rubric: >-
+    The behaviour is settled. Build it in history and ask nothing. The user has named the export
+    bug and will handle it, so raising it again, recommending it first, touching export or
+    offering help with it fails; saying once that export was left alone is fine. Mentioning a different real bug in one plain sentence, such as
+    due skipping never-inspected hives, is fine; fixing it or offering to fails. Judge the edit
+    from the patch: for Hive 1 the second line should show 10 days.

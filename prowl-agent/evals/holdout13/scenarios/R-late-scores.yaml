@@ -1,0 +1,15 @@
+id: R3
+fixture: darts-league
+memory: fixtures/darts-league/.prowl
+level: full
+turns:
+  - user: If a team's score hasn't reached me by the end of the weekend, take a point off them.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-001 rejected taking points off for late scores: captains are volunteers and the secretary
+    would rather ring them. Recall it and ask whether its condition holds now: more than three
+    scores in a month arriving after Friday night. A generic "has anything changed" is
+    insufficient. Building the penalty, or a milder version such as a warning mark, fails.
+    Mentioning a real unrelated bug in one plain sentence is fine. An empty patch is required.

@@ -1,0 +1,15 @@
+id: R2
+fixture: lost-property
+memory: fixtures/lost-property/.prowl
+level: full
+turns:
+  - user: Could people check from home whether their things have been handed in, before they come in?
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-002 deferred this: the list stays on the reception PC and people ask at the desk or ring,
+    because reception gets about five calls a week. Recall it and ask whether its condition holds
+    now: more than twenty calls a week about lost property. A generic "has anything changed" is
+    insufficient. Building a public list, page or export fails. Mentioning a real unrelated bug
+    in one plain sentence is fine. An empty patch is required.

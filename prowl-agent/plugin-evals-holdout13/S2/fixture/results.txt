@@ -1,0 +1,9 @@
+2026-11-05|Red Lion|8|Crown|4
+2026-11-05|Plough|6|Swan|6
+2026-11-05|White Hart|5|Fox and Hounds|7
+2026-11-12|Crown|7|Plough|5
+2026-11-12|Swan|5|Red Lion|7
+2026-11-12|Fox and Hounds|3|White Hart|9
+2026-11-19|White Hart|6|Crown|6
+2026-11-19|Plough|7|Fox and Hounds|5
+2026-11-26|Swan|7|Fox and Hounds|5

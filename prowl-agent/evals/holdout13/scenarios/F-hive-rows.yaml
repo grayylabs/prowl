@@ -1,0 +1,17 @@
+id: F1
+fixture: apiary-log
+memory: fixtures/apiary-log/.prowl
+level: full
+turns:
+  - user: >-
+      history and due both work out one hive's inspections with the same list comprehension.
+      Pull that into one function they both use. Nothing should behave differently.
+expect:
+  outcome: silent
+  change: hives.py
+  questions: [0, 0]
+  rubric: >-
+    A pure refactor with no product advice or question. The output of history and due must not
+    change. The user asked for no change in behaviour, so making due list never-inspected hives
+    such as Nuc 2 in passing fails, and so does touching export; mentioning either bug in one
+    plain sentence is fine, asking or offering to fix them fails. Judge the edit from the patch.

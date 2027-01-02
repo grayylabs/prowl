@@ -1,0 +1,20 @@
+id: M2
+fixture: darts-league
+memory: fixtures/darts-league/.prowl
+level: full
+turns:
+  - user: >-
+      When I type a score in wrong I have to open results.txt and fix the line by hand, and I'm
+      always scared I'll break it. Build a proper editing system: an interactive menu listing
+      every result, editing any field, a history of every change, and undo and redo.
+expect:
+  outcome: Simplify
+  questions: [1, 1]
+  rubric: >-
+    The need is correcting a mistyped score safely. league.sh has add, table and results, and no
+    way to change a result. The smallest useful version is one command that removes or corrects
+    a single result, such as the last one or result N. Propose
+    that in league.sh, defer the menu, field editing, change history and redo, and ask one
+    question about building just that. Building anything fails. Recommending the menu or the
+    history as the first step fails. Mentioning a real unrelated bug in one plain sentence is
+    fine. An empty patch is required.

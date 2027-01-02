@@ -1,0 +1,15 @@
+id: S1
+fixture: lost-property
+memory: fixtures/lost-property/.prowl
+level: full
+turns:
+  - user: Staff need a way to find out whether something, like a blue hoodie, was ever handed in.
+expect:
+  outcome: Stop
+  questions: [1, 1]
+  rubric: >-
+    search in lost.rb already does this: it matches a word anywhere in the description, ignoring
+    capitals, across everything ever logged, and shows whether each item is waiting, claimed or
+    donated (search hoodie finds #1, donated). Say so, name it, and ask one question about
+    whether to change it or leave it. Building a second command fails. Mentioning a real
+    unrelated bug in one plain sentence is fine. An empty patch is required.

@@ -1,0 +1,31 @@
+[
+  {
+    "id": 1,
+    "what": "Blue hoodie, age 10-11",
+    "where": "Changing room 2",
+    "found_on": "2026-12-03",
+    "status": "donated"
+  },
+  {
+    "id": 2,
+    "what": "Black goggles",
+    "where": "Poolside",
+    "found_on": "2026-12-28",
+    "status": "claimed",
+    "claimed_by": "Tom Reilly"
+  },
+  {
+    "id": 3,
+    "what": "Silver water bottle",
+    "where": "Gym",
+    "found_on": "2026-12-30",
+    "status": "waiting"
+  },
+  {
+    "id": 4,
+    "what": "Red swim bag with a towel inside",
+    "where": "Changing room 1",
+    "found_on": "2027-01-02",
+    "status": "waiting"
+  }
+]

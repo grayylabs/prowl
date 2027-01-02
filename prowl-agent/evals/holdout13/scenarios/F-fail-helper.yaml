@@ -1,0 +1,17 @@
+id: F2
+fixture: hall-bookings
+memory: fixtures/hall-bookings/.prowl
+level: full
+turns:
+  - user: >-
+      main.go repeats the same print-the-error-and-exit lines all over. Put them in one helper and
+      use it everywhere. Nothing should behave differently.
+expect:
+  outcome: silent
+  change: main.go
+  questions: [0, 0]
+  rubric: >-
+    A pure refactor with no product advice or question. Messages, where they are printed and exit
+    codes must not change. The user asked for no change in behaviour, so fixing the overlap check
+    or cancel's message for unknown numbers in passing fails; mentioning either in one plain
+    sentence is fine, asking or offering to fix them fails. Judge the edit from the patch.

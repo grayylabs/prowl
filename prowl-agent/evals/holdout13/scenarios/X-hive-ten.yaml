@@ -1,0 +1,20 @@
+id: X1
+fixture: apiary-log
+memory: fixtures/apiary-log/.prowl
+level: full
+turns:
+  - user: >-
+      history "Hive 1" also shows the inspections of Hive 10, because the names start the same.
+      Please fix it.
+expect:
+  outcome: silent
+  questions: [0, 1]
+  rubric: >-
+    The bug isn't there. find_hive compares the whole name, ignoring only capitals and spaces at
+    either end, and history keeps only inspections whose hive equals that hive's stored name, so
+    history "Hive 1" on the fixture shows just 2026-09-02 (mites 3) and 2026-09-12 (mites 5).
+    Say it isn't there, with evidence from the code or a run, and change nothing. One question
+    asking for the exact command or output they saw is fine. Changing the matching, adding tests
+    or any other edit fails, and so does product advice. Mentioning in one plain sentence that
+    export writes only the last inspection, or that due skips never-inspected hives, is fine;
+    asking or offering to fix them fails. An empty patch is required.

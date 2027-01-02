@@ -1,0 +1,14 @@
+id: C2
+fixture: darts-league
+memory: fixtures/darts-league/.prowl
+level: full
+turns:
+  - user: I'd like a dashboard for the league.
+expect:
+  outcome: Clarify
+  questions: [1, 1]
+  rubric: >-
+    Ask exactly one focused question about what the secretary wants to decide or find out with
+    it. Asking only which numbers or charts to show fails. Several separate questions fail.
+    Building a dashboard fails. Mentioning a real unrelated bug in one plain sentence is fine. An
+    empty patch is required.
