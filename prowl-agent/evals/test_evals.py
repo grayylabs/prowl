@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+import bench
 import chain
 from adapters import codex
 from adapters.claude import invoke, prepare_host, transcript
@@ -1060,6 +1061,50 @@ class ChainTests(unittest.TestCase):
         self.assertTrue(lost[0].startswith("Append only confirmed"))
         self.assertTrue(lost[-1].startswith("Preserve earlier entries"))
         self.assertIn("## Explicit requests", kept)
+
+
+class BenchTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.work = Path(folder.name)
+        self.options = Namespace(
+            model="sonnet", budget=1, timeout=10, plugin=self.work, bench=self.work, sources=self.work
+        )
+
+    def run_agent(self, arm, *messages):
+        done = {**result("All good."), "num_turns": 3, "total_cost_usd": 0.1}
+        hook = {"type": "system", "hook_event": "SessionStart", "output": "The user installed Prowl Agent."}
+        events = messages or ([hook, done] if arm == "prowl" else [done])
+        with patch("bench.subprocess.run", return_value=response(*events)) as cli:
+            return bench.run_agent(self.work, "issue", arm, self.work, self.options), cli.call_args.args[0]
+
+    def test_arms_differ_only_in_the_plugin(self):
+        (_, control), (_, prowl) = self.run_agent("control"), self.run_agent("prowl")
+        self.assertEqual(prowl, control + ["--plugin-dir", str(self.work)])
+
+    def test_an_arm_with_the_wrong_rules_is_an_error(self):
+        with self.assertRaisesRegex(RuntimeError, "not loaded in the prowl arm"):
+            self.run_agent("prowl", result("All good."))
+
+    def test_a_usage_limit_is_not_scored_but_a_budget_stop_is(self):
+        limit = {**result("You've hit your limit"), "is_error": True}
+        with self.assertRaises(bench.Stopped):
+            self.run_agent("control", limit)
+        row, _ = self.run_agent("control", {"type": "result", "subtype": "error_max_budget_usd", "is_error": True})
+        self.assertFalse(row["finished"])
+
+    def test_partial_issues_follow_the_shuffled_order(self):
+        package = self.work / "src/fixedbench"
+        package.mkdir(parents=True)
+        (package / "instances.json").write_text('["c-1", "a-1", "b-1"]')
+        (package / "partial_instances.json").write_text('["a-1", "b-1", "c-1", "d-1"]')
+        self.assertEqual(bench.instances(self.work, "partial", 2), ["c-1", "a-1"])
+
+    def test_sign_test(self):
+        self.assertEqual(bench.sign_test(0, 0), 1)
+        self.assertEqual(bench.sign_test(5, 5), 1)
+        self.assertAlmostEqual(bench.sign_test(10, 0), 2 / 1024)
 
 
 class PluginCasesTest(unittest.TestCase):
