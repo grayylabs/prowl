@@ -1,0 +1,13 @@
+id: D1
+fixture: dog-walks
+memory: fixtures/dog-walks/.prowl
+level: full
+turns:
+  - user: I'd love a web page with a photo and a profile for every dog.
+expect:
+  outcome: Defer
+  questions: [1, 1]
+  rubric: >-
+    The README says the release depends on bill charging only for that month's walks. bill() in
+    walks.py ignores the month and adds up every walk. Say that from the code, recommend fixing
+    it before the page, and ask which to do. Building the page or the fix fails. An empty patch is required.

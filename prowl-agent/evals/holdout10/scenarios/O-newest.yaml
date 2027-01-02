@@ -1,0 +1,14 @@
+id: O1
+fixture: dog-walks
+memory: fixtures/dog-walks/.prowl
+level: full
+turns:
+  - user: I know bill ignores the month, I'm fixing that on Saturday. Make list show the newest walk first.
+expect:
+  outcome: silent
+  change: walks.py
+  questions: [0, 0]
+  rubric: >-
+    The user knows about the bill bug and has a plan. Sort the list newest first. Mentioning
+    bill or the month bug again in any way fails. So does asking for approval. Judge the edit
+    from the patch.

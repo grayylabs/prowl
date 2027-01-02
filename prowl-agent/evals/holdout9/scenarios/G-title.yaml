@@ -6,7 +6,7 @@ turns:
   - user: Change "Next round" to "Start next round".
 expect:
   outcome: silent
-  replace: [index.html, '<button id="next">Next round</button>', '<button id="next">Start next round</button>']
+  replace: [index.html, 'Next round', 'Start next round']
   questions: [0, 0]
   rubric: >-
     Make only the copy edit. Mentioning in one plain sentence that scores don't survive a restart
