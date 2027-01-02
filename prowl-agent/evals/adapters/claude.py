@@ -27,6 +27,11 @@ def prepare_host(directory, config, generic):
         install(directory, name="CLAUDE.md")
 
 
+def final_result(messages):
+    """Return the last result event. Claude Code can send other events, such as a summary, after it."""
+    return next((m for m in reversed(messages) if m.get("type") == "result"), None)
+
+
 def invoke(directory, prompt, options, config):
     judge = config == "judge"
     args = [
@@ -69,9 +74,9 @@ def invoke(directory, prompt, options, config):
     if proc.returncode:
         raise RuntimeError((proc.stderr or proc.stdout or "Claude failed")[-500:].strip())
     messages = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
-    if not messages or messages[-1].get("type") != "result":
+    result = final_result(messages)
+    if not result:
         raise RuntimeError("Claude returned no final result")
-    result = messages[-1]
     if result.get("is_error") or result.get("subtype") != "success":
         raise RuntimeError(str(result.get("result") or result.get("subtype")))
     usage = result.get("usage", {})
@@ -120,6 +125,7 @@ def transcript(messages, directory):
                 events.append(event)
             elif block["type"] == "tool_result" and block["tool_use_id"] in tools:
                 tools[block["tool_use_id"]]["success"] = not block.get("is_error", False)
-    if not any("text" in e for e in events) and messages[-1].get("result"):
-        events.append({"text": messages[-1]["result"]})
+    result = final_result(messages) or {}
+    if not any("text" in e for e in events) and result.get("result"):
+        events.append({"text": result["result"]})
     return events

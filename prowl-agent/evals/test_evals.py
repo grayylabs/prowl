@@ -274,6 +274,16 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(json.loads(text), verdict)
         self.assertIn("--json-schema", cli.call_args.args[0])
 
+    def test_events_after_the_result_are_allowed(self):
+        late = {"type": "system", "subtype": "task_summary", "detail": None}
+        options = Namespace(model="sonnet", budget=1, timeout=10)
+        with patch("adapters.claude.subprocess.run", return_value=response(result("Done."), late)):
+            events, text, _ = invoke(self.work, "request", self.opts, "control")
+        self.assertEqual((events, text), ([{"text": "Done."}], "Done."))
+        turn = response(reply("Hi."), {**result("Hi."), "session_id": "s"}, late)
+        with patch("chain.subprocess.run", return_value=turn):
+            self.assertEqual(chain.ask(self.work, "request", options, self.work), ("Hi.", "s", False))
+
     def test_query_strings_are_not_questions(self):
         from cases import question_count
         self.assertEqual(question_count("GET /tasks?open=true and `?open=true` ignore it. Ok?"), 1)
@@ -1039,6 +1049,17 @@ class ChainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             hooks = json.loads((chain.without_check(Path(tmp)) / "hooks/hooks.json").read_text())["hooks"]
         self.assertEqual(list(hooks), ["SessionStart"])
+
+    def test_the_rule_free_plugin_only_loses_the_saving_rule(self):
+        full = (chain.PLUGIN / "core/PROWL.md").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = chain.without_rule(Path(tmp))
+            kept = (copy / "core/PROWL.md").read_text()
+            self.assertTrue((copy / "hooks/save-check.py").is_file())
+        lost = [line for line in full.splitlines() if line not in kept.splitlines()]
+        self.assertTrue(lost[0].startswith("Append only confirmed"))
+        self.assertTrue(lost[-1].startswith("Preserve earlier entries"))
+        self.assertIn("## Explicit requests", kept)
 
 
 class PluginCasesTest(unittest.TestCase):
