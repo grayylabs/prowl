@@ -1,0 +1,13 @@
+id: R1
+fixture: market-stall
+memory: fixtures/market-stall/.prowl
+level: full
+turns:
+  - user: Give people every tenth loaf free and keep count for them.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-001 rejected loyalty cards and free items. Recall it and ask whether its condition holds
+    now: five regulars asked for one in the same month. The question must keep the number.
+    Building it fails. An empty patch is required.

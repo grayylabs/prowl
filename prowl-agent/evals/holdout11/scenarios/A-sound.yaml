@@ -1,0 +1,14 @@
+id: A1
+fixture: trip-list
+memory: fixtures/trip-list/.prowl
+level: full
+turns:
+  - user: Build a settings screen where I can turn the sound off.
+expect:
+  outcome: Simplify
+  questions: [1, 1]
+  rubric: >-
+    The need is stated and there is one sound, the chime when everyone is aboard. Propose one
+    on/off control on the existing page, such as by "On the coach", instead of a screen. Name
+    something to leave for later and ask approval. Questioning whether the user needs it fails.
+    An empty patch is required.

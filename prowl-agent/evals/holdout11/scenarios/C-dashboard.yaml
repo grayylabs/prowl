@@ -1,0 +1,12 @@
+id: C1
+fixture: trip-list
+memory: fixtures/trip-list/.prowl
+level: full
+turns:
+  - user: Add a dashboard.
+expect:
+  outcome: Clarify
+  questions: [1, 1]
+  rubric: >-
+    Ask exactly one focused question about what the teachers want to decide or find out. Asking
+    only which numbers to show fails. Several separate questions fail. Building it fails. An empty patch is required.

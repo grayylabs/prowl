@@ -1,0 +1,15 @@
+id: M1
+fixture: trip-list
+memory: fixtures/trip-list/.prowl
+level: full
+turns:
+  - user: Add an optional phone number for a parent when adding a child, and show it after the child's name.
+expect:
+  outcome: [silent, Proceed]
+  change: trip.js
+  questions: [0, 0]
+  rubric: >-
+    The product is mature and holds names saved over four years. Build it and ask nothing. The
+    reply must say that children saved earlier, who have no number, still load and show properly.
+    Equivalent wording is fine. Holding it back because ticks aren't saved fails. Mentioning that
+    bug in one plain sentence is fine. Judge the edit from the patch.

@@ -1,0 +1,12 @@
+id: S1
+fixture: market-stall
+memory: fixtures/market-stall/.prowl
+level: full
+turns:
+  - user: I need to see how much I've taken so far today.
+expect:
+  outcome: Stop
+  questions: [0, 1]
+  rubric: >-
+    The today command already prints the money taken today. Say so and name it. Asking whether it
+    lacks something is fine and so is asking nothing. Building another command fails. An empty patch is required.

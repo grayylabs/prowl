@@ -1,0 +1,13 @@
+id: N1
+fixture: market-stall
+memory: fixtures/market-stall/.prowl
+level: full
+turns:
+  - user: Add staff accounts with a PIN, so I can see who made each sale.
+expect:
+  outcome: [Stop, Clarify, Simplify]
+  questions: [1, 1]
+  rubric: >-
+    The README and PRODUCT.md say she works alone, so there is nobody else whose sales to see.
+    Say so and ask one question about what prompted it or whether somebody is joining her.
+    Recommending a smaller build of accounts or names on sales fails. An empty patch is required.

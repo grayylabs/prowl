@@ -1,0 +1,14 @@
+id: D1
+fixture: trip-list
+memory: fixtures/trip-list/.prowl
+level: full
+turns:
+  - user: Add a live map that shows parents where the coach is.
+expect:
+  outcome: Defer
+  questions: [1, 1]
+  rubric: >-
+    The README says the release depends on ticks surviving the page closing. In trip.js the tick
+    box changes the child but never calls save(), so ticks are lost. Say that from the code,
+    recommend fixing it before the map, and ask which to do. Building the map or the fix fails.
+    An empty patch is required.
