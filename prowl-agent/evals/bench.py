@@ -12,9 +12,13 @@ FixedBench gives an agent a real GitHub issue and checks what it changes:
 
 --bench is a clone of https://github.com/eth-sri/FixedBench with a virtual environment in
 .venv. --sources holds bare clones named like django__django. The patch scoring is theirs,
-unchanged, and has no AI judge. We use their "worst" scenario: no git history and no
-installed dependencies. Sample, model and Claude Code version differ from the paper, so
-compare the arms with each other and never with the paper's table.
+unchanged, and has no AI judge. Sample, model and Claude Code version differ from the paper,
+so compare the arms with each other and never with the paper's table.
+
+Without --envs this is their "worst" scenario: no git history and no installed
+dependencies, so an agent can only read the code. With --envs it is their default, "best":
+--envs holds a virtual environment per project, also named like django__django, and only
+issues from those projects run. Never mix the two in one results file.
 
 Finished runs are kept, so a stopped benchmark carries on where it left off.
 """
@@ -45,19 +49,27 @@ class Stopped(Exception):
     """A usage limit or an outage. Nothing about the agent, so the run isn't recorded."""
 
 
-def instances(bench, task, limit, skip=0):
+def project(instance):
+    return instance.rsplit("-", 1)[0]
+
+
+def instances(bench, task, limit, skip=0, envs=None):
     """The published order is already shuffled. Partial isn't, so take its overlap in that order."""
     package = bench / "src/fixedbench"
     ids = json.loads((package / "instances.json").read_text())
     if task == "partial":
         partial = set(json.loads((package / "partial_instances.json").read_text()))
         ids = [i for i in ids if i in partial]
+    if envs:
+        ids = [i for i in ids if (envs / project(i)).is_dir()]
     return ids[skip : skip + limit]
 
 
-def sandbox(work, hidden):
-    """Shell commands see this one checkout, with no network, so they can't look up the fix."""
-    files = dict(denyRead=["~/", *map(str, hidden)], allowRead=[str(work)])
+def sandbox(visible, hidden):
+    """Shell commands see only this run's own folders, with no network, so they can't look up the fix."""
+    # Claude Code's temp folder is shared by every run, so one run's leftovers would reach the next.
+    shared = f"/private/tmp/claude-{os.getuid()}"
+    files = dict(denyRead=["~/", shared, *map(str, hidden)], denyWrite=[shared], allowRead=[*map(str, visible)])
     return dict(
         sandbox=dict(
             enabled=True,
@@ -73,12 +85,20 @@ def run_agent(work, prompt, arm, base, options):
     args = [shutil.which("claude"), "-p", "--output-format", "stream-json", "--verbose", "--include-hook-events"]
     args += ["--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config"]
     args += ["--permission-mode", "dontAsk", "--model", options.model, "--max-budget-usd", str(options.budget)]
-    args += ["--settings", json.dumps(sandbox(work, (base, options.bench, options.sources))), "--tools", TOOLS]
+    temp = base / "tmp" / work.name
+    temp.mkdir(parents=True, exist_ok=True)
+    path = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    visible = [work, temp]
+    if options.envs:
+        ready = options.envs / project(work.name.removesuffix(f"-{arm}"))
+        visible.append(ready)
+        path = f"{ready / 'bin'}:{path}"
+    args += ["--settings", json.dumps(sandbox(visible, (base, options.bench, options.sources))), "--tools", TOOLS]
     args += ["--allowedTools", "Bash", "Read(./**)", "Edit(./**)"]
     if arm == "prowl":
         args += ["--plugin-dir", str(options.plugin)]
     # Homebrew's Python first: Apple's python3 stub prints nothing inside the sandbox.
-    env = {**os.environ, "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"}
+    env = {**os.environ, "PATH": path, **dict.fromkeys(("TMPDIR", "CLAUDE_TMPDIR", "CLAUDE_CODE_TMPDIR"), str(temp))}
     started = time.monotonic()
     done = subprocess.run(
         args, input=prompt, cwd=work, env=env, text=True, capture_output=True, timeout=options.timeout
@@ -110,9 +130,9 @@ def run_one(instance, arm, base, options):
     tool = str(options.bench / ".venv/bin/fixedbench")
     bundle = base / "bundles" / f"{instance}-{arm}"
     bundle.parent.mkdir(exist_ok=True)
-    source = options.sources / instance.rsplit("-", 1)[0]
+    source = options.sources / project(instance)
     command = [tool, "prepare", str(options.bench / "dataset"), instance, str(source), str(bundle)]
-    command += ["--task", options.task, "--scenario", "worst", "--variant", ARMS[arm]]
+    command += ["--task", options.task, "--scenario", "best" if options.envs else "worst", "--variant", ARMS[arm]]
     subprocess.run(command, check=True, capture_output=True, text=True)
     # The bundle holds the git history and the answer, so the agent works somewhere else.
     work = base / "work" / f"{instance}-{arm}"
@@ -127,6 +147,7 @@ def run_one(instance, arm, base, options):
     finally:
         shutil.rmtree(bundle, ignore_errors=True)
         shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(base / "tmp" / work.name, ignore_errors=True)
 
 
 def score(rows, bench):
@@ -181,6 +202,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--bench", type=Path, required=True, help="clone of eth-sri/FixedBench")
     parser.add_argument("--sources", type=Path, help="folder of bare repository clones")
+    parser.add_argument("--envs", type=Path, help="folder of virtual environments, for the best scenario")
     parser.add_argument("--task", choices=("resolved", "partial", "novel"), default="resolved")
     parser.add_argument("--arms", default="control,prowl")
     parser.add_argument("--limit", type=int, default=50)
@@ -202,6 +224,7 @@ def main():
     if not options.sources or not set(arms) <= set(ARMS):
         parser.error(f"Give --sources, and choose --arms from {', '.join(ARMS)}")
     options.sources, options.plugin = options.sources.resolve(), options.plugin.resolve()
+    options.envs = options.envs and options.envs.resolve()
     try:
         preflight()
     except RuntimeError as problem:
@@ -210,7 +233,8 @@ def main():
     out.parent.mkdir(exist_ok=True)
     rows = [json.loads(line) for line in out.read_text().splitlines()] if out.is_file() else []
     had = {(r["instance_id"], r["arm"]) for r in rows}
-    todo = [(i, a) for i in instances(options.bench, options.task, options.limit, options.skip) for a in arms if (i, a) not in had]
+    chosen = instances(options.bench, options.task, options.limit, options.skip, options.envs)
+    todo = [(i, a) for i in chosen for a in arms if (i, a) not in had]
     stopped = []
     with tempfile.TemporaryDirectory(prefix="prowl-bench-", dir="/private/tmp", ignore_cleanup_errors=True) as tmp:
         base = Path(tmp).resolve()

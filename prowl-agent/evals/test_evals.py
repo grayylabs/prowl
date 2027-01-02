@@ -1068,7 +1068,7 @@ class BenchTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.work = Path(folder.name)
         self.options = Namespace(
-            model="sonnet", budget=1, timeout=10, plugin=self.work, bench=self.work, sources=self.work
+            model="sonnet", budget=1, timeout=10, plugin=self.work, bench=self.work, sources=self.work, envs=None
         )
 
     def run_agent(self, arm, *messages):
@@ -1092,6 +1092,31 @@ class BenchTest(unittest.TestCase):
             self.run_agent("control", limit)
         row, _ = self.run_agent("control", {"type": "result", "subtype": "error_max_budget_usd", "is_error": True})
         self.assertFalse(row["finished"])
+
+    def test_each_run_has_its_own_temp_folder_and_project_environment(self):
+        self.options.envs = self.work / "envs"
+        done = {**result("All good."), "num_turns": 3, "total_cost_usd": 0.1}
+        seen = []
+        for name in ("django__django-1-control", "sympy__sympy-2-control"):
+            with patch("bench.subprocess.run", return_value=response(done)) as cli:
+                bench.run_agent(self.work / name, "issue", "control", self.work, self.options)
+            args, env = cli.call_args.args[0], cli.call_args.kwargs["env"]
+            files = json.loads(args[args.index("--settings") + 1])["sandbox"]["filesystem"]
+            shared = f"/private/tmp/claude-{os.getuid()}"
+            self.assertIn(shared, files["denyRead"])
+            self.assertIn(shared, files["denyWrite"])
+            self.assertIn(env["TMPDIR"], files["allowRead"])
+            self.assertIn(env["PATH"].split("/bin:")[0], files["allowRead"])
+            seen.append((env["TMPDIR"], env["PATH"].split(":")[0]))
+        self.assertNotEqual(seen[0][0], seen[1][0])
+        self.assertEqual([Path(p).parent.name for _, p in seen], ["django__django", "sympy__sympy"])
+
+    def test_only_issues_with_an_environment_run_in_the_best_scenario(self):
+        package = self.work / "src/fixedbench"
+        package.mkdir(parents=True)
+        (package / "instances.json").write_text('["a__a-1", "b__b-2", "a__a-3"]')
+        (self.work / "envs/a__a").mkdir(parents=True)
+        self.assertEqual(bench.instances(self.work, "resolved", 5, envs=self.work / "envs"), ["a__a-1", "a__a-3"])
 
     def test_partial_issues_follow_the_shuffled_order(self):
         package = self.work / "src/fixedbench"
