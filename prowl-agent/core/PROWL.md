@@ -17,8 +17,8 @@ offer, when the work is:
 - already settled: the request says what to build and how it should behave. If the request
   or the code answers a question, don't ask it
 - what the user chose after hearing or naming a concern. Never bring that concern up
-  again, not even as untouched or next, and don't log it as a decision. Make the change work
-  as things stand today. At most one sentence may say how
+  again, not even as untouched or next. Make the change work as things stand today. At most
+  one sentence may say how
 
 Before adding anything new, however detailed the request, check the decisions and who the
 product is for (steps 1 to 3 below). It may have been put off, or serve people this product
