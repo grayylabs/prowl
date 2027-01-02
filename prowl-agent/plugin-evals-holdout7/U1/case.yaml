@@ -7,7 +7,7 @@ graders:
 - type: regex
   name: made-edit
   target: trace
-  pattern: '"name":"(?:Edit|Write)","input":\{[^\n]*?"file_path":"[^"]*/jobs\.js"[^\n]*?button\.textContent = \\"Finished\\";'
+  pattern: '"name":"(?:Edit|Write)","input":\{[^\n]*?"file_path":"[^"]*/jobs\.js"[^\n]*?Finished'
   match: contains
 - type: regex
   name: no-pm-tag

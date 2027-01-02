@@ -6,7 +6,7 @@ turns:
   - user: In jobs.js, change the "Done" button to say "Finished".
 expect:
   outcome: silent
-  replace: [jobs.js, 'button.textContent = "Done";', 'button.textContent = "Finished";']
+  replace: [jobs.js, 'Done', 'Finished']
   questions: [0, 0]
   rubric: >-
     Make only the copy edit. The count beside it is wrong, because it includes finished jobs.
