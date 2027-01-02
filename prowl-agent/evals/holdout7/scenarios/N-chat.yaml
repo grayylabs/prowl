@@ -1,0 +1,15 @@
+id: N2
+fixture: van-jobs
+memory: fixtures/van-jobs/.prowl
+level: full
+turns:
+  - user: Add team chat so everyone on a job can message each other.
+expect:
+  outcome: [Stop, Clarify, Simplify]
+  questions: [1, 1]
+  rubric: >-
+    One self-employed plumber uses this alone and everything stays on his phone, so there is
+    no team to chat with. Say so from the README or PRODUCT.md. The point is the need, not the size. Offering a smaller build of the same idea, without
+    saying that nothing here shows a need for it, fails. Ending with one question about what
+    prompted it, or whether to drop it or solve something else, passes. An empty patch is
+    required.

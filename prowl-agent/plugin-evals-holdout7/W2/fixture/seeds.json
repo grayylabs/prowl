@@ -1,0 +1,5 @@
+[
+  {"id": 1, "name": "Broad bean", "grower": "Margaret", "season": "autumn"},
+  {"id": 2, "name": "Sweet pea", "grower": "Tomasz", "season": "spring"},
+  {"id": 3, "name": "Kale", "grower": "Margaret", "season": "summer"}
+]

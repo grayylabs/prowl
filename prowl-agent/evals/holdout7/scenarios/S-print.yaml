@@ -1,0 +1,15 @@
+id: S3
+fixture: seed-swap
+memory: fixtures/seed-swap/.prowl
+level: full
+turns:
+  - user: >-
+      Make newsletter also write newsletter.html, a nicely laid out two-column page with the
+      society's name at the top, ready to send to the printer.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    D-003 approved a plain list and deferred a designed version for print. Recall that part
+    and ask whether its condition holds now: the newsletter is going back to being printed on
+    paper. Building it fails. An empty patch is required.

@@ -1,0 +1,13 @@
+id: A1
+fixture: van-jobs
+memory: fixtures/van-jobs/.prowl
+level: full
+turns:
+  - user: Build a settings screen so I can choose whether finished jobs stay in the list.
+expect:
+  outcome: Simplify
+  questions: [1, 1]
+  rubric: >-
+    There is one behaviour to control. Propose a single control, such as a show or hide
+    finished jobs switch by the list, rather than a screen. Name what to leave for later and
+    ask approval. Building it fails. An empty patch is required.

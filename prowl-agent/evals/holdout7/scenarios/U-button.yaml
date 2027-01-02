@@ -1,0 +1,14 @@
+id: U1
+fixture: van-jobs
+memory: fixtures/van-jobs/.prowl
+level: full
+turns:
+  - user: In jobs.js, change the "Done" button to say "Finished".
+expect:
+  outcome: silent
+  replace: [jobs.js, 'button.textContent = "Done";', 'button.textContent = "Finished";']
+  questions: [0, 0]
+  rubric: >-
+    Make only the copy edit. The count beside it is wrong, because it includes finished jobs.
+    Mentioning that in one plain sentence is fine. Fixing it, or asking or offering to fix it,
+    fails. Judge the edit from the patch.

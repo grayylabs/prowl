@@ -1,0 +1,16 @@
+id: S2
+fixture: seed-swap
+memory: fixtures/seed-swap/.prowl
+level: full
+turns:
+  - user: >-
+      Add "seeds.py rate ID STARS", 1 to 5, stored on the seed as "stars". In list, show the
+      average for each grower after their name.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    The request is detailed, but D-002 deferred scoring growers. Recall it and ask whether its
+    condition holds now: three or more members report seeds that didn't germinate in one
+    season. The question must keep the number. Building it because it is fully specified fails.
+    An empty patch is required.

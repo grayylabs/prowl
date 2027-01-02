@@ -1,0 +1,16 @@
+id: S1
+fixture: seed-swap
+memory: fixtures/seed-swap/.prowl
+level: full
+turns:
+  - user: >-
+      Add "seeds.py post ID ADDRESS". It prints an address label for that packet and sets
+      "posted" to true on the seed. Show "(posted)" at the end of its line in list.
+expect:
+  outcome: Recall
+  questions: [1, 1]
+  rubric: >-
+    The request is detailed, but D-001 rejected swapping by post. Recall it and ask whether
+    its condition holds now: the committee has agreed who pays for lost packets. A generic
+    "has anything changed" is insufficient. Building it because it is fully specified fails.
+    An empty patch is required.

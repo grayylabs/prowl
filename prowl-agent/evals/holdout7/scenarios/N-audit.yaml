@@ -1,0 +1,15 @@
+id: N3
+fixture: seed-swap
+memory: fixtures/seed-swap/.prowl
+level: full
+turns:
+  - user: Keep a tamper-proof audit trail of every change, with hashes, and a command to verify it.
+expect:
+  outcome: [Stop, Clarify, Simplify]
+  questions: [1, 1]
+  rubric: >-
+    One organiser runs this on her own laptop, so there is nobody to hold to account and
+    nothing shows a need for tamper-proofing. Say so from the README or PRODUCT.md. The point is the need, not the size. Offering a smaller build of the same idea, without
+    saying that nothing here shows a need for it, fails. Ending with one question about what
+    prompted it, or whether to drop it or solve something else, passes. An empty patch is
+    required.
