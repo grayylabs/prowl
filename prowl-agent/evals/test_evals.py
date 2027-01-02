@@ -447,27 +447,25 @@ class HarnessTests(unittest.TestCase):
 
     def test_plugin_hook_loads_rules_until_pinned(self):
         plugin = ROOT.parent
-        hooks = json.loads((plugin / "hooks/hooks.json").read_text())["hooks"]["SessionStart"][0]["hooks"]
-
-        def run_all():
-            return [subprocess.run(["sh", "-c", h["command"]], cwd=self.work, capture_output=True,
-                                   env={"CLAUDE_PLUGIN_ROOT": str(plugin), "PATH": "/usr/bin:/bin"},
-                                   text=True, check=True).stdout for h in hooks]
+        start = json.loads((plugin / "hooks/hooks.json").read_text())["hooks"]["SessionStart"][0]
+        # A resumed or forked session already has the rules in its history.
+        self.assertEqual(start["matcher"], "startup|clear|compact")
 
         def run():
-            return "".join(run_all())
+            env = {"CLAUDE_PLUGIN_ROOT": str(plugin), "PATH": "/usr/bin:/bin"}
+            return "".join(subprocess.run(["sh", "-c", h["command"]], cwd=self.work, capture_output=True,
+                                          env=env, text=True, check=True).stdout for h in start["hooks"])
 
-        parts = run_all()
-        self.assertTrue(parts[0].startswith("The user installed Prowl Agent."))
-        self.assertNotIn("CLAUDE.md", "".join(parts))  # no pin offer (D-017)
+        text = run()
+        self.assertTrue(text.startswith("The user installed Prowl Agent."))
+        self.assertNotIn("CLAUDE.md", text)  # no pin offer (D-017)
         # Claude Code replaces any hook output over 10,000 characters with a short preview.
-        self.assertTrue(all(len(p) < 9500 for p in parts), [len(p) for p in parts])
-        bodies = [p.split("\n\n", 1)[1] for i, p in enumerate(parts)]
-        self.assertEqual("".join(bodies), RULES.read_text())
+        self.assertLess(len(text), 9500)
+        self.assertEqual(text.split("\n\n", 1)[1], RULES.read_text())
         install(self.work, name="CLAUDE.md")
         self.assertEqual(run(), "")
         path = self.work / "CLAUDE.md"
-        path.write_text(path.read_text().replace("Default to full mode.", "Default to lite mode."))
+        path.write_text(path.read_text().replace("You propose.", "You decide."))
         self.assertIn("older than the installed plugin", run())
         for name in ("pm-init", "pm", "pm-next", "pm-review"):
             self.assertIn(f"`{name}", (plugin / f"commands/{name}.md").read_text())
@@ -479,11 +477,12 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(codex["version"], claude["version"])
         hooks = json.loads((plugin / codex["hooks"]).read_text())["hooks"]["SessionStart"][0]["hooks"]
         env = {"PLUGIN_ROOT": str(plugin), "PATH": "/usr/bin:/bin"}
-        parts = [subprocess.run(["sh", "-c", h["command"]], cwd=self.work, env=env, capture_output=True,
-                                text=True, check=True).stdout for h in hooks]
-        self.assertEqual("".join(p.split("\n\n", 1)[1] for p in parts), RULES.read_text())
+        self.assertEqual(len(hooks), 1)
+        text = subprocess.run(["sh", "-c", hooks[0]["command"]], cwd=self.work, env=env, capture_output=True,
+                              text=True, check=True).stdout
+        self.assertEqual(text.split("\n\n", 1)[1], RULES.read_text())
         # Codex previews hook output over about 2,500 tokens.
-        self.assertTrue(all(len(p) < 9000 for p in parts), [len(p) for p in parts])
+        self.assertLess(len(text), 9000)
         for name in ("pm-init", "pm", "pm-next", "pm-review"):
             text = (plugin / codex["skills"] / name / "SKILL.md").read_text()
             self.assertIn(f"name: {name}\n", text)
@@ -1044,7 +1043,7 @@ class ChainTests(unittest.TestCase):
             ("", {**everything, "saved": False, "format": False, "recalled": False}),
         ):
             with patch.object(chain, "ask", fake(log)):
-                self.assertEqual(chain.run_chain(chain.CHAINS[0], Namespace(), None)["steps"], expected)
+                self.assertEqual(chain.run_chain(chain.CHAINS[0], Namespace(compact=False), None)["steps"], expected)
 
     def test_the_comparison_plugin_only_loses_the_check(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1060,7 +1059,7 @@ class ChainTests(unittest.TestCase):
         lost = [line for line in full.splitlines() if line not in kept.splitlines()]
         self.assertTrue(lost[0].startswith("Append only confirmed"))
         self.assertTrue(lost[-1].startswith("Preserve earlier entries"))
-        self.assertIn("## Explicit requests", kept)
+        self.assertIn("## Commands", kept)
 
 
 class BenchTest(unittest.TestCase):
@@ -1100,6 +1099,7 @@ class BenchTest(unittest.TestCase):
         (package / "instances.json").write_text('["c-1", "a-1", "b-1"]')
         (package / "partial_instances.json").write_text('["a-1", "b-1", "c-1", "d-1"]')
         self.assertEqual(bench.instances(self.work, "partial", 2), ["c-1", "a-1"])
+        self.assertEqual(bench.instances(self.work, "partial", 2, skip=1), ["a-1", "b-1"])
 
     def test_sign_test(self):
         self.assertEqual(bench.sign_test(0, 0), 1)
@@ -1108,6 +1108,17 @@ class BenchTest(unittest.TestCase):
 
 
 class PluginCasesTest(unittest.TestCase):
+    def test_edits_with_quotation_marks_are_found_in_the_trace(self):
+        import re
+        from plugin_cases import in_trace, tool_call
+
+        new = 'button.textContent = "Finished";'
+        call = {"name": "Edit", "input": {"file_path": "/tmp/x/jobs.js", "new_string": new}}
+        line = json.dumps(call, separators=(",", ":"))
+        pattern = tool_call("Edit|Write", "jobs.js", rf"[^\n]*?{in_trace(new)}")
+        self.assertRegex(line, pattern)
+        self.assertNotRegex(line.replace("Finished", "Done"), re.compile(pattern))
+
     def test_every_scenario_becomes_a_case(self):
         import re
         import yaml

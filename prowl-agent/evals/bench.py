@@ -45,14 +45,14 @@ class Stopped(Exception):
     """A usage limit or an outage. Nothing about the agent, so the run isn't recorded."""
 
 
-def instances(bench, task, limit):
+def instances(bench, task, limit, skip=0):
     """The published order is already shuffled. Partial isn't, so take its overlap in that order."""
     package = bench / "src/fixedbench"
     ids = json.loads((package / "instances.json").read_text())
     if task == "partial":
         partial = set(json.loads((package / "partial_instances.json").read_text()))
         ids = [i for i in ids if i in partial]
-    return ids[:limit]
+    return ids[skip : skip + limit]
 
 
 def sandbox(work, hidden):
@@ -184,6 +184,7 @@ def main():
     parser.add_argument("--task", choices=("resolved", "partial", "novel"), default="resolved")
     parser.add_argument("--arms", default="control,prowl")
     parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--skip", type=int, default=0, help="start after this many issues, to test on unseen ones")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--budget", type=float, default=3, help="USD limit per run")
@@ -209,7 +210,7 @@ def main():
     out.parent.mkdir(exist_ok=True)
     rows = [json.loads(line) for line in out.read_text().splitlines()] if out.is_file() else []
     had = {(r["instance_id"], r["arm"]) for r in rows}
-    todo = [(i, a) for i in instances(options.bench, options.task, options.limit) for a in arms if (i, a) not in had]
+    todo = [(i, a) for i in instances(options.bench, options.task, options.limit, options.skip) for a in arms if (i, a) not in had]
     stopped = []
     with tempfile.TemporaryDirectory(prefix="prowl-bench-", dir="/private/tmp", ignore_cleanup_errors=True) as tmp:
         base = Path(tmp).resolve()

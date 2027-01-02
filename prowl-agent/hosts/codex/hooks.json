@@ -4,8 +4,11 @@
       {
         "matcher": "startup|resume|clear|compact",
         "hooks": [
-          { "type": "command", "command": "sh \"${PLUGIN_ROOT}/hooks/session-start.sh\" 1 codex", "statusMessage": "Loading Prowl Agent..." },
-          { "type": "command", "command": "sh \"${PLUGIN_ROOT}/hooks/session-start.sh\" 2 codex" }
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/hooks/session-start.sh\" codex",
+            "statusMessage": "Loading Prowl Agent..."
+          }
         ]
       }
     ]
